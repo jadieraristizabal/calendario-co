@@ -36,7 +36,7 @@ export function FormEvento(props: { inicial: Evento | null; fecha: ClaveFecha; o
 
   return (
     <div
-      className="fixed inset-0 z-30 flex items-end justify-center bg-slate-950/70 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-40 flex items-end justify-center bg-slate-950/70 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={props.onCerrar}
     >
       <form

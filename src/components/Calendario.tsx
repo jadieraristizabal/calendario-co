@@ -30,16 +30,18 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
   const [mes, setMes] = useState(() => Number(hoy.slice(5, 7)) - 1);
   const [seleccion, setSeleccion] = useState<ClaveFecha>(hoy);
   const [editando, setEditando] = useState<Evento | ClaveFecha | null>(null);
-  const [pestana, setPestana] = useState<"dia" | "festivos" | "proximos">("dia");
+  const [pestana, setPestana] = useState<"festivos" | "proximos">("proximos");
+  const [diaAbierto, setDiaAbierto] = useState<ClaveFecha | null>(null);
 
   const semanas = useMemo(() => semanasDelMes(anio, mes), [anio, mes]);
   const festivos = useMemo(() => mapaFestivos(anio - 1, anio, anio + 1), [anio]);
 
-  function irA(fecha: ClaveFecha) {
+  /** Lleva el calendario al mes de la fecha y (si abrir) muestra el día encima. */
+  function irA(fecha: ClaveFecha, abrir = true) {
     setAnio(Number(fecha.slice(0, 4)));
     setMes(Number(fecha.slice(5, 7)) - 1);
     setSeleccion(fecha);
-    setPestana("dia");
+    if (abrir) setDiaAbierto(fecha);
   }
 
   function moverMes(delta: number) {
@@ -81,7 +83,7 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
               <button className="boton-icono" onClick={() => moverMes(-1)} aria-label="Mes anterior">
                 ‹
               </button>
-              <button className="boton-suave" onClick={() => irA(hoy)}>
+              <button className="boton-suave" onClick={() => irA(hoy, false)}>
                 Hoy
               </button>
               <button className="boton-icono" onClick={() => moverMes(1)} aria-label="Mes siguiente">
@@ -110,7 +112,7 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
                   key={clave}
                   onClick={() => {
                     setSeleccion(clave);
-                    setPestana("dia");
+                    setDiaAbierto(clave);
                   }}
                   className={`flex min-h-16 flex-col items-stretch gap-0.5 p-1 text-left transition sm:min-h-24 sm:p-1.5 ${
                     seleccion === clave ? "bg-amber-400/15" : "bg-slate-900 hover:bg-slate-800"
@@ -132,12 +134,17 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
                       {festivo}
                     </span>
                   )}
-                  {/* Celular: puntos de colores. Pantalla grande: nombre del evento */}
-                  <span className="flex flex-wrap justify-center gap-0.5 sm:hidden">
-                    {delDia.slice(0, 4).map((e) => (
-                      <span key={e.id} className={`h-1.5 w-1.5 rounded-full ${CATEGORIAS[e.categoria].color}`} />
-                    ))}
-                  </span>
+                  {/* Celular: la figura de cada evento. Pantalla grande: figura y nombre */}
+                  {delDia.length > 0 && (
+                    <span className="flex flex-wrap justify-center text-[17px] leading-5 sm:hidden">
+                      {delDia.slice(0, delDia.length > 3 ? 2 : 3).map((e) => (
+                        <span key={e.id}>{CATEGORIAS[e.categoria].icono}</span>
+                      ))}
+                      {delDia.length > 3 && (
+                        <span className="text-[10px] leading-5 text-slate-400">+{delDia.length - 2}</span>
+                      )}
+                    </span>
+                  )}
                   {delDia.slice(0, 3).map((e) => (
                     <span
                       key={e.id}
@@ -157,10 +164,9 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
 
         {/* ---------- Panel lateral ---------- */}
         <aside className="min-w-0 space-y-4">
-          <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-900 p-1 text-sm">
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-900 p-1 text-sm">
             {(
               [
-                ["dia", "Día"],
                 ["proximos", "Próximos"],
                 ["festivos", `Festivos ${anio}`],
               ] as const
@@ -176,17 +182,6 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
               </button>
             ))}
           </div>
-
-          {pestana === "dia" && (
-            <PanelDia
-              fecha={seleccion}
-              festivo={festivos.get(seleccion) ?? mapaFestivos(Number(seleccion.slice(0, 4))).get(seleccion)}
-              eventos={eventosDelDia(eventos, seleccion)}
-              pendientes={pendientes.filter((p) => p.fecha === seleccion)}
-              onNuevo={() => setEditando(seleccion)}
-              onEditar={setEditando}
-            />
-          )}
 
           {pestana === "proximos" && (
             <Proximos hoy={hoy} eventos={eventos} onElegir={irA} onNuevo={() => setEditando(hoy)} />
@@ -237,6 +232,18 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
         +
       </button>
 
+      {diaAbierto && (
+        <PanelDia
+          fecha={diaAbierto}
+          festivo={festivos.get(diaAbierto) ?? mapaFestivos(Number(diaAbierto.slice(0, 4))).get(diaAbierto)}
+          eventos={eventosDelDia(eventos, diaAbierto)}
+          pendientes={pendientes.filter((p) => p.fecha === diaAbierto)}
+          onNuevo={() => setEditando(diaAbierto)}
+          onEditar={setEditando}
+          onCerrar={() => setDiaAbierto(null)}
+        />
+      )}
+
       {editando && (
         <FormEvento
           inicial={typeof editando === "string" ? null : editando}
@@ -255,10 +262,23 @@ function PanelDia(props: {
   pendientes: Pendiente[];
   onNuevo: () => void;
   onEditar: (e: Evento) => void;
+  onCerrar: () => void;
 }) {
   return (
-    <section className="tarjeta space-y-3">
-      <h3 className="text-lg font-semibold first-letter:uppercase">{fechaLarga(props.fecha, true)}</h3>
+    <div
+      className="fixed inset-0 z-30 flex items-end justify-center bg-slate-950/70 backdrop-blur-sm sm:items-center sm:p-4"
+      onClick={props.onCerrar}
+    >
+    <section
+      onClick={(ev) => ev.stopPropagation()}
+      className="tarjeta max-h-[85dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-b-none pb-[max(1rem,env(safe-area-inset-bottom))] sm:rounded-b-2xl"
+    >
+      <div className="flex items-center gap-2">
+        <h3 className="text-lg font-semibold first-letter:uppercase">{fechaLarga(props.fecha, true)}</h3>
+        <button onClick={props.onCerrar} className="boton-icono ml-auto shrink-0" aria-label="Cerrar">
+          ✕
+        </button>
+      </div>
       {props.festivo && (
         <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">🇨🇴 Festivo · {props.festivo}</p>
       )}
@@ -299,6 +319,7 @@ function PanelDia(props: {
         + Agregar evento
       </button>
     </section>
+    </div>
   );
 }
 
