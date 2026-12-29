@@ -128,7 +128,7 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
                   const delDia = eventosDelDia(eventos, clave);
                   const fueraDelMes = d.getMonth() !== mes;
                   const esHoy = clave === hoy;
-                  const rojo = festivo || d.getDay() === 0;
+                  const resaltado = festivo || d.getDay() === 0;
                   return (
                     <button
                       key={clave}
@@ -144,11 +144,15 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
                     >
                       <span
                         className={`self-center font-titulo text-2xl leading-7 font-bold sm:self-start sm:text-xl ${
-                          esHoy ? "" : rojo ? "text-festivo" : ""
+                          esHoy ? "" : resaltado ? "text-festivo" : ""
                         }`}
                       >
                         {d.getDate()}
                       </span>
+                      {/* Franja de festivo */}
+                      {festivo && (
+                        <span className={`absolute inset-x-0 top-0 h-1 ${esHoy ? "bg-black/60" : "bg-festivo"}`} />
+                      )}
                       {festivo && (
                         <span
                           className={`hidden truncate text-left text-[10px] leading-tight sm:block ${esHoy ? "" : "text-festivo"}`}
@@ -310,7 +314,7 @@ function PanelDia(props: {
         </div>
 
         {props.festivo && (
-          <p className="corte flex items-center gap-2 bg-morado/25 px-3 py-2 font-semibold text-festivo [--c:8px]">
+          <p className="corte flex items-center gap-2 bg-festivo/15 px-3 py-2 font-semibold text-festivo [--c:8px]">
             <Bandera /> Festivo · {props.festivo}
           </p>
         )}
