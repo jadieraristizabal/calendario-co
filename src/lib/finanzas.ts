@@ -2,7 +2,7 @@
 
 // Pendientes, gastos por actividad y préstamos.
 import { crearAlmacen } from "./almacen";
-import type { ClaveFecha } from "./fechas";
+import { diasEntre, type ClaveFecha } from "./fechas";
 
 // ---------- Pendientes ----------
 
@@ -45,6 +45,38 @@ export const prestamos = crearAlmacen<Prestamo>("calendario-co:prestamos");
 
 export function saldo(p: Prestamo) {
   return Math.max(0, p.valor - p.abonos.reduce((t, a) => t + a.valor, 0));
+}
+
+// ---------- Negocios (aportes que no se devuelven) ----------
+
+export type Movimiento = {
+  id: string;
+  fecha: ClaveFecha;
+  valor: number;
+  tipo: "aporte" | "recibido"; // aporte = le di plata; recibido = me dio ganancia
+  nota: string;
+};
+
+export type Negocio = {
+  id: string;
+  nombre: string; // ej. "Negocio con mi hermana"
+  socio: string; // con quién
+  movimientos: Movimiento[];
+};
+
+export const negocios = crearAlmacen<Negocio>("calendario-co:negocios");
+
+export function resumenNegocio(n: Negocio) {
+  const aportes = n.movimientos.filter((m) => m.tipo === "aporte").sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const aportado = aportes.reduce((t, m) => t + m.valor, 0);
+  const recibido = n.movimientos.filter((m) => m.tipo === "recibido").reduce((t, m) => t + m.valor, 0);
+  const ultimo = aportes.at(-1) ?? null;
+  // Cada cuántos días se aporta, en promedio (con al menos 2 aportes)
+  let cadaDias: number | null = null;
+  if (aportes.length >= 2) {
+    cadaDias = Math.round(diasEntre(aportes[0].fecha, aportes.at(-1)!.fecha) / (aportes.length - 1));
+  }
+  return { aportado, recibido, ultimo, cadaDias, cantidad: aportes.length };
 }
 
 // ---------- Formato ----------

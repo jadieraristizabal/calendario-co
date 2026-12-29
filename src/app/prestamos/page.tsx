@@ -5,10 +5,40 @@ import { nuevoId } from "@/lib/almacen";
 import { diasEntre, fechaLarga, type ClaveFecha } from "@/lib/fechas";
 import { escribirPesos, leerPesos, pesos, prestamos, saldo, type Prestamo } from "@/lib/finanzas";
 import { Handshake } from "lucide-react";
+import { Negocios } from "@/components/Negocios";
 import { Seccion, Vacio } from "@/components/Seccion";
 
-export default function PaginaPrestamos() {
-  return <Seccion titulo="Préstamos" icono={<Handshake size={34} />}>{(hoy) => <Prestamos hoy={hoy} />}</Seccion>;
+export default function PaginaPlata() {
+  return <Seccion titulo="Plata" icono={<Handshake size={34} />}>{(hoy) => <Plata hoy={hoy} />}</Seccion>;
+}
+
+/** Préstamos (plata que te deben devolver) y negocios (aportes que no se devuelven). */
+function Plata({ hoy }: { hoy: ClaveFecha }) {
+  // La pestaña se recuerda en la dirección (#negocios) para volver directo
+  const [pestana, setPestana] = useState<"prestamos" | "negocios">(() =>
+    window.location.hash === "#negocios" ? "negocios" : "prestamos",
+  );
+  function cambiar(p: typeof pestana) {
+    setPestana(p);
+    history.replaceState(null, "", p === "negocios" ? "#negocios" : window.location.pathname);
+  }
+  return (
+    <>
+      <div className="pestanas" role="tablist">
+        {(
+          [
+            ["prestamos", "🤝 Préstamos"],
+            ["negocios", "💼 Negocios"],
+          ] as const
+        ).map(([p, texto]) => (
+          <button key={p} role="tab" aria-selected={pestana === p} onClick={() => cambiar(p)} className="pestana">
+            {texto}
+          </button>
+        ))}
+      </div>
+      {pestana === "prestamos" ? <Prestamos hoy={hoy} /> : <Negocios hoy={hoy} />}
+    </>
+  );
 }
 
 function Prestamos({ hoy }: { hoy: ClaveFecha }) {

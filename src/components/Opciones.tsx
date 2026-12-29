@@ -56,7 +56,7 @@ export function Opciones() {
         <div className="space-y-2">
           <p className="font-medium">Copia de seguridad</p>
           <p className="text-slate-400">
-            Todo (eventos, pendientes, gastos y préstamos) se guarda en este dispositivo. Descarga una copia para no
+            Todo (eventos, pendientes, gastos, préstamos y negocios) se guarda en este dispositivo. Descarga una copia para no
             perderlo o para pasarlo a otro celular.
           </p>
           <div className="flex gap-2">

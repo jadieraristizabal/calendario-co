@@ -8,7 +8,7 @@ const SECCIONES = [
   { href: "/", Icono: CalendarDays, texto: "Calendario" },
   { href: "/pendientes", Icono: SquareCheckBig, texto: "Pendientes" },
   { href: "/gastos", Icono: Coins, texto: "Gastos" },
-  { href: "/prestamos", Icono: Handshake, texto: "Préstamos" },
+  { href: "/prestamos", Icono: Handshake, texto: "Plata" },
 ];
 
 export function Navegacion() {
