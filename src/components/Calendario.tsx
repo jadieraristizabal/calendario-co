@@ -115,7 +115,7 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
             <div className="tarjeta p-2! sm:p-3!">
               <div className="grid grid-cols-7 pb-2 text-center font-titulo text-base font-semibold tracking-wide uppercase">
                 {DIAS_CORTOS.map((d, i) => (
-                  <div key={d} className={i === 6 ? "text-red-500" : "text-slate-200"}>
+                  <div key={d} className={i === 6 ? "text-festivo" : "text-slate-200"}>
                     {d}
                   </div>
                 ))}
@@ -144,14 +144,14 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
                     >
                       <span
                         className={`self-center font-titulo text-2xl leading-7 font-bold sm:self-start sm:text-xl ${
-                          esHoy ? "" : rojo ? "text-red-500" : ""
+                          esHoy ? "" : rojo ? "text-festivo" : ""
                         }`}
                       >
                         {d.getDate()}
                       </span>
                       {festivo && (
                         <span
-                          className={`hidden truncate text-left text-[10px] leading-tight sm:block ${esHoy ? "" : "text-red-400"}`}
+                          className={`hidden truncate text-left text-[10px] leading-tight sm:block ${esHoy ? "" : "text-festivo"}`}
                         >
                           {festivo}
                         </span>
@@ -217,7 +217,7 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
                       }`}
                     >
                       <span className="w-12 shrink-0 text-center">
-                        <span className="block font-titulo text-2xl leading-6 font-bold text-red-500">
+                        <span className="block font-titulo text-2xl leading-6 font-bold text-festivo">
                           {Number(f.fecha.slice(8))}
                         </span>
                         <span className="font-titulo text-xs font-semibold text-slate-400 uppercase">
@@ -310,7 +310,7 @@ function PanelDia(props: {
         </div>
 
         {props.festivo && (
-          <p className="corte flex items-center gap-2 bg-red-500/15 px-3 py-2 font-semibold text-red-300 [--c:8px]">
+          <p className="corte flex items-center gap-2 bg-morado/25 px-3 py-2 font-semibold text-festivo [--c:8px]">
             <Bandera /> Festivo · {props.festivo}
           </p>
         )}

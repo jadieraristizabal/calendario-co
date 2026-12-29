@@ -6,6 +6,7 @@
   --color-neon: #c6ff1a;
   --color-morado: #8b2cf5;
   --color-fondo: #07060c;
+  --color-festivo: #c4a1ff; /* domingos y festivos */
 }
 
 :root {
