@@ -68,7 +68,7 @@ export function Opciones() {
             </button>
           </div>
           <input ref={archivo} type="file" accept="application/json,.json" hidden onChange={importar} />
-          {mensaje && <p className="text-amber-300">{mensaje}</p>}
+          {mensaje && <p className="text-neon">{mensaje}</p>}
         </div>
       </div>
     </details>

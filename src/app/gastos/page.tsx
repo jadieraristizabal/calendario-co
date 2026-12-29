@@ -4,10 +4,11 @@ import { useState } from "react";
 import { nuevoId } from "@/lib/almacen";
 import { fechaLarga, MESES, type ClaveFecha } from "@/lib/fechas";
 import { escribirPesos, gastos, leerPesos, pesos } from "@/lib/finanzas";
+import { Coins } from "lucide-react";
 import { Seccion, Vacio } from "@/components/Seccion";
 
 export default function PaginaGastos() {
-  return <Seccion titulo="Gastos" icono="💰">{(hoy) => <Gastos hoy={hoy} />}</Seccion>;
+  return <Seccion titulo="Gastos" icono={<Coins size={34} />}>{(hoy) => <Gastos hoy={hoy} />}</Seccion>;
 }
 
 function Gastos({ hoy }: { hoy: ClaveFecha }) {
@@ -33,12 +34,12 @@ function Gastos({ hoy }: { hoy: ClaveFecha }) {
     <>
       <div className="grid grid-cols-2 gap-3">
         <div className="tarjeta">
-          <p className="text-xs text-slate-400">Total invertido</p>
-          <p className="mt-1 text-2xl font-bold text-amber-300">{pesos(total)}</p>
+          <p className="font-titulo font-semibold tracking-wide text-slate-300 uppercase">Total invertido</p>
+          <p className="titulo mt-1 text-[clamp(1.6rem,7vw,2.25rem)] leading-none text-neon">{pesos(total)}</p>
         </div>
         <div className="tarjeta">
-          <p className="text-xs text-slate-400 first-letter:uppercase">{MESES[Number(hoy.slice(5, 7)) - 1]}</p>
-          <p className="mt-1 text-2xl font-bold">{pesos(delMes)}</p>
+          <p className="font-titulo font-semibold tracking-wide text-slate-300 uppercase">{MESES[Number(hoy.slice(5, 7)) - 1]}</p>
+          <p className="titulo mt-1 text-[clamp(1.6rem,7vw,2.25rem)] leading-none">{pesos(delMes)}</p>
         </div>
       </div>
 
@@ -46,23 +47,23 @@ function Gastos({ hoy }: { hoy: ClaveFecha }) {
 
       {actividades.length > 0 && (
         <section className="tarjeta">
-          <h2 className="mb-3 text-sm font-medium text-slate-400 uppercase">Por actividad</h2>
+          <h2 className="mb-3 font-titulo text-lg font-bold tracking-wide uppercase">Por actividad</h2>
           <ul className="space-y-3">
             {actividades.map(([nombre, a]) => (
               <li key={nombre}>
                 <button
                   onClick={() => setFiltro(filtro === nombre ? null : nombre)}
-                  className={`w-full rounded-xl p-2 text-left transition ${
-                    filtro === nombre ? "bg-amber-400/10 ring-1 ring-amber-400" : "hover:bg-white/5"
+                  className={`corte w-full p-2 text-left transition [--c:8px] ${
+                    filtro === nombre ? "bg-neon/10 ring-1 ring-neon" : "hover:bg-white/5"
                   }`}
                 >
                   <div className="flex items-baseline gap-2">
                     <span className="font-medium">{nombre}</span>
-                    <span className="text-xs text-slate-500">{a.cantidad} gastos</span>
+                    <span className="text-xs text-slate-500">{a.cantidad} {a.cantidad === 1 ? "gasto" : "gastos"}</span>
                     <span className="ml-auto font-semibold">{pesos(a.total)}</span>
                   </div>
-                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/5">
-                    <div className="h-full rounded-full bg-amber-400" style={{ width: `${(a.total / total) * 100}%` }} />
+                  <div className="inclinado mt-1.5 h-2 overflow-hidden bg-white/10 [--i:4px]">
+                    <div className="h-full bg-gradient-to-r from-morado to-neon" style={{ width: `${(a.total / total) * 100}%` }} />
                   </div>
                 </button>
               </li>
@@ -73,9 +74,9 @@ function Gastos({ hoy }: { hoy: ClaveFecha }) {
 
       <section className="tarjeta">
         <div className="mb-2 flex items-center">
-          <h2 className="text-sm font-medium text-slate-400 uppercase">{filtro ?? "Todos los gastos"}</h2>
+          <h2 className="font-titulo text-lg font-bold tracking-wide uppercase">{filtro ?? "Todos los gastos"}</h2>
           {filtro && (
-            <button className="ml-auto text-xs text-amber-300" onClick={() => setFiltro(null)}>
+            <button className="ml-auto text-xs text-neon" onClick={() => setFiltro(null)}>
               Ver todos
             </button>
           )}

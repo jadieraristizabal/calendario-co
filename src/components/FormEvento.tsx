@@ -45,7 +45,7 @@ export function FormEvento(props: { inicial: Evento | null; fecha: ClaveFecha; o
         className="tarjeta max-h-[92dvh] w-full max-w-md space-y-4 overflow-y-auto rounded-b-none pb-[max(1rem,env(safe-area-inset-bottom))] sm:rounded-b-2xl"
       >
         <div className="flex items-center">
-          <h2 className="text-lg font-semibold">{props.inicial ? "Editar evento" : "Nuevo evento"}</h2>
+          <h2 className="titulo text-3xl">{props.inicial ? "Editar evento" : "Nuevo evento"}</h2>
           <button type="button" onClick={props.onCerrar} className="boton-icono ml-auto" aria-label="Cerrar">
             ✕
           </button>
@@ -57,9 +57,9 @@ export function FormEvento(props: { inicial: Evento | null; fecha: ClaveFecha; o
               key={c}
               type="button"
               onClick={() => cambiar({ categoria: c })}
-              className={`rounded-xl border py-2 text-center text-xs transition ${
+              className={`corte border py-2 text-center font-titulo text-sm font-semibold uppercase transition [--c:8px] ${
                 e.categoria === c
-                  ? "border-amber-400 bg-amber-400/10 text-amber-300"
+                  ? "border-neon bg-neon/10 text-neon"
                   : "border-white/10 text-slate-400 hover:border-white/20"
               }`}
             >
@@ -116,7 +116,7 @@ export function FormEvento(props: { inicial: Evento | null; fecha: ClaveFecha; o
         <label className="flex items-center gap-2 text-sm text-slate-300">
           <input
             type="checkbox"
-            className="h-4 w-4 accent-amber-400"
+            className="h-4 w-4 accent-neon"
             checked={variosDias}
             onChange={(ev) => {
               setVariosDias(ev.target.checked);

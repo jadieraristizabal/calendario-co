@@ -1,19 +1,13 @@
 "use client";
 
+import { CalendarDays, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import {
-  aClave,
-  DIAS_CORTOS,
-  diasEntre,
-  fechaLarga,
-  MESES,
-  semanasDelMes,
-  type ClaveFecha,
-} from "@/lib/fechas";
+import { aClave, DIAS_CORTOS, diasEntre, fechaLarga, MESES, semanasDelMes, type ClaveFecha } from "@/lib/fechas";
 import { festivosDelAnio, mapaFestivos } from "@/lib/festivos";
 import { CATEGORIAS, eventos as almacenEventos, eventosDelDia, type Evento } from "@/lib/eventos";
 import { pendientes as almacenPendientes, type Pendiente } from "@/lib/finanzas";
 import { useHoy } from "@/lib/hoy";
+import { Bandera } from "./Bandera";
 import { FormEvento } from "./FormEvento";
 import { Opciones } from "./Opciones";
 
@@ -22,6 +16,8 @@ export function Calendario() {
   if (!hoy) return <div className="flex-1" />;
   return <CalendarioCliente hoy={hoy} />;
 }
+
+const mesCorto = (clave: ClaveFecha) => MESES[Number(clave.slice(5, 7)) - 1].slice(0, 3);
 
 function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
   const eventos = almacenEventos.useLista();
@@ -57,127 +53,149 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
   const faltan = diasEntre(hoy, proximoFestivo.fecha);
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-3 pt-4 pb-28 sm:px-6">
-      <header className="mb-4 flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-bold">
-          Calendario <span className="text-amber-400">CO</span>
+    <main className="mx-auto w-full max-w-6xl flex-1 px-3 pt-4 pb-32 sm:px-6">
+      {/* ---------- Encabezado ---------- */}
+      <header className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h1 className="flex items-center gap-2 font-titulo text-2xl font-bold">
+          <Bandera className="h-4 w-7" />
+          Calendario <span className="text-neon">CO</span>
         </h1>
+        <span className="hidden h-6 w-px bg-white/20 min-[400px]:block" />
         <button
           onClick={() => irA(proximoFestivo.fecha)}
-          className="ml-auto rounded-full bg-red-500/10 px-3 py-1.5 text-left text-sm text-red-300 transition hover:bg-red-500/20"
+          className="inclinado flex items-center gap-2 bg-neon/90 p-px transition hover:bg-neon"
+          title={proximoFestivo.nombre}
         >
-          🇨🇴 Próximo festivo:{" "}
-          <b>{faltan === 0 ? "¡hoy!" : faltan === 1 ? "mañana" : `en ${faltan} días`}</b>
-          <span className="hidden sm:inline"> · {proximoFestivo.nombre}</span>
+          <span className="inclinado flex items-center gap-2 bg-fondo px-4 py-1.5 font-titulo text-sm font-semibold">
+            <CalendarDays size={16} className="text-neon" />
+            Próximo festivo · {faltan === 0 ? "hoy" : faltan === 1 ? "mañana" : `${Number(proximoFestivo.fecha.slice(8))} ${mesCorto(proximoFestivo.fecha)}`}
+          </span>
         </button>
       </header>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         {/* ---------- Mes ---------- */}
-        <section className="tarjeta min-w-0 p-2 sm:p-4">
-          <div className="mb-3 flex items-center gap-2 px-1">
-            <h2 className="text-2xl font-semibold capitalize">
-              {MESES[mes]} <span className="font-normal text-slate-500">{anio}</span>
-            </h2>
-            <div className="ml-auto flex gap-1">
-              <button className="boton-icono" onClick={() => moverMes(-1)} aria-label="Mes anterior">
-                ‹
+        <section className="min-w-0">
+          <div className="mb-4 flex items-end gap-3">
+            <div className="min-w-0">
+              <h2 className="titulo truncate text-[clamp(2.75rem,13vw,4rem)] leading-[0.9]">{MESES[mes]}</h2>
+              <p className="titulo text-4xl leading-none text-neon">{anio}</p>
+            </div>
+            <div className="ml-auto flex shrink-0 items-stretch pb-1">
+              <button
+                className="inclinado border-0 bg-white/10 px-4 py-2 transition hover:text-neon"
+                onClick={() => moverMes(-1)}
+                aria-label="Mes anterior"
+              >
+                <ChevronLeft size={22} />
               </button>
-              <button className="boton-suave" onClick={() => irA(hoy, false)}>
+              <button
+                className="inclinado -mx-1 bg-neon px-5 py-2 font-titulo text-xl font-bold text-black"
+                onClick={() => irA(hoy, false)}
+              >
                 Hoy
               </button>
-              <button className="boton-icono" onClick={() => moverMes(1)} aria-label="Mes siguiente">
-                ›
+              <button
+                className="inclinado bg-white/10 px-4 py-2 transition hover:text-neon"
+                onClick={() => moverMes(1)}
+                aria-label="Mes siguiente"
+              >
+                <ChevronRight size={22} />
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-7 text-center text-xs font-medium text-slate-500">
-            {DIAS_CORTOS.map((d, i) => (
-              <div key={d} className={`pb-2 ${i === 6 ? "text-red-400/80" : ""}`}>
-                {d}
-              </div>
-            ))}
-          </div>
+          <div className="relative">
+            {/* Adorno: línea neón en L y rayitas */}
+            <span className="pointer-events-none absolute -top-2 -left-2 h-28 w-5 border-t-[3px] border-l-[3px] border-neon [clip-path:polygon(0_0,100%_0,100%_6px,6px_6px,6px_100%,0_100%)]" />
+            <span className="pointer-events-none absolute -top-5 left-24 font-titulo text-xl font-black tracking-[-0.2em] text-morado/80 italic">
+              {"////"}
+            </span>
 
-          <div className="grid grid-cols-7 gap-px overflow-hidden rounded-xl bg-white/5">
-            {semanas.flat().map((d) => {
-              const clave = aClave(d);
-              const festivo = festivos.get(clave);
-              const delDia = eventosDelDia(eventos, clave);
-              const fueraDelMes = d.getMonth() !== mes;
-              const rojo = festivo || d.getDay() === 0;
-              return (
-                <button
-                  key={clave}
-                  onClick={() => {
-                    setSeleccion(clave);
-                    setDiaAbierto(clave);
-                  }}
-                  className={`flex min-h-16 flex-col items-stretch gap-0.5 p-1 text-left transition sm:min-h-24 sm:p-1.5 ${
-                    seleccion === clave ? "bg-amber-400/15" : "bg-slate-900 hover:bg-slate-800"
-                  } ${fueraDelMes ? "opacity-35" : ""}`}
-                >
-                  <span
-                    className={`grid h-6 w-6 place-items-center self-center rounded-full text-sm sm:self-start ${
-                      clave === hoy
-                        ? "bg-amber-400 font-bold text-slate-950"
-                        : rojo
-                          ? "font-semibold text-red-400"
-                          : ""
-                    }`}
-                  >
-                    {d.getDate()}
-                  </span>
-                  {festivo && (
-                    <span className="hidden truncate text-[10px] leading-tight text-red-300 sm:block">
-                      {festivo}
-                    </span>
-                  )}
-                  {/* Celular: la figura de cada evento. Pantalla grande: figura y nombre */}
-                  {delDia.length > 0 && (
-                    <span className="flex flex-wrap justify-center text-[17px] leading-5 sm:hidden">
-                      {delDia.slice(0, delDia.length > 3 ? 2 : 3).map((e) => (
-                        <span key={e.id}>{CATEGORIAS[e.categoria].icono}</span>
+            <div className="tarjeta p-2! sm:p-3!">
+              <div className="grid grid-cols-7 pb-2 text-center font-titulo text-base font-semibold tracking-wide uppercase">
+                {DIAS_CORTOS.map((d, i) => (
+                  <div key={d} className={i === 6 ? "text-red-500" : "text-slate-200"}>
+                    {d}
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-7 gap-px border border-white/15 bg-white/15">
+                {semanas.flat().map((d) => {
+                  const clave = aClave(d);
+                  const festivo = festivos.get(clave);
+                  const delDia = eventosDelDia(eventos, clave);
+                  const fueraDelMes = d.getMonth() !== mes;
+                  const esHoy = clave === hoy;
+                  const rojo = festivo || d.getDay() === 0;
+                  return (
+                    <button
+                      key={clave}
+                      onClick={() => {
+                        setSeleccion(clave);
+                        setDiaAbierto(clave);
+                      }}
+                      className={`relative flex min-h-[4.25rem] flex-col items-stretch gap-0.5 p-1 transition sm:min-h-24 sm:p-1.5 ${
+                        esHoy ? "bg-neon text-black" : "bg-[#0a090f] hover:bg-[#17131f]"
+                      } ${seleccion === clave && !esHoy ? "outline-2 -outline-offset-2 outline-neon/70" : ""} ${
+                        fueraDelMes ? "[&>*]:opacity-30" : ""
+                      }`}
+                    >
+                      <span
+                        className={`self-center font-titulo text-2xl leading-7 font-bold sm:self-start sm:text-xl ${
+                          esHoy ? "" : rojo ? "text-red-500" : ""
+                        }`}
+                      >
+                        {d.getDate()}
+                      </span>
+                      {festivo && (
+                        <span
+                          className={`hidden truncate text-left text-[10px] leading-tight sm:block ${esHoy ? "" : "text-red-400"}`}
+                        >
+                          {festivo}
+                        </span>
+                      )}
+                      {/* Celular: la figura de cada evento. Pantalla grande: figura y nombre */}
+                      {delDia.length > 0 && (
+                        <span className="flex flex-wrap justify-center text-[17px] leading-5 sm:hidden">
+                          {delDia.slice(0, delDia.length > 3 ? 2 : 3).map((e) => (
+                            <span key={e.id}>{CATEGORIAS[e.categoria].icono}</span>
+                          ))}
+                          {delDia.length > 3 && (
+                            <span className="font-titulo text-xs leading-5 font-bold opacity-70">+{delDia.length - 2}</span>
+                          )}
+                        </span>
+                      )}
+                      {delDia.slice(0, 3).map((e) => (
+                        <span
+                          key={e.id}
+                          className={`hidden truncate px-1 text-left text-[11px] leading-4 text-white sm:block ${CATEGORIAS[e.categoria].color}`}
+                        >
+                          {CATEGORIAS[e.categoria].icono} {e.titulo}
+                        </span>
                       ))}
                       {delDia.length > 3 && (
-                        <span className="text-[10px] leading-5 text-slate-400">+{delDia.length - 2}</span>
+                        <span className="hidden text-left text-[10px] opacity-60 sm:block">+{delDia.length - 3} más</span>
                       )}
-                    </span>
-                  )}
-                  {delDia.slice(0, 3).map((e) => (
-                    <span
-                      key={e.id}
-                      className={`hidden truncate rounded px-1 text-[11px] leading-4 text-white sm:block ${CATEGORIAS[e.categoria].color}`}
-                    >
-                      {CATEGORIAS[e.categoria].icono} {e.titulo}
-                    </span>
-                  ))}
-                  {delDia.length > 3 && (
-                    <span className="hidden text-[10px] text-slate-400 sm:block">+{delDia.length - 3} más</span>
-                  )}
-                </button>
-              );
-            })}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* ---------- Panel lateral ---------- */}
+        {/* ---------- Próximos / Festivos ---------- */}
         <aside className="min-w-0 space-y-4">
-          <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-900 p-1 text-sm">
+          <div className="pestanas" role="tablist">
             {(
               [
                 ["proximos", "Próximos"],
                 ["festivos", `Festivos ${anio}`],
               ] as const
             ).map(([p, texto]) => (
-              <button
-                key={p}
-                onClick={() => setPestana(p)}
-                className={`rounded-lg py-2 transition ${
-                  pestana === p ? "bg-white/10 text-white" : "text-slate-400 hover:text-white"
-                }`}
-              >
+              <button key={p} role="tab" aria-selected={pestana === p} onClick={() => setPestana(p)} className="pestana">
                 {texto}
               </button>
             ))}
@@ -189,26 +207,26 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
 
           {pestana === "festivos" && (
             <section className="tarjeta">
-              <ul className="divide-y divide-white/5">
+              <ul className="divide-y divide-white/10">
                 {festivosDelAnio(anio).map((f) => (
                   <li key={f.fecha}>
                     <button
                       onClick={() => irA(f.fecha)}
-                      className={`flex w-full items-center gap-3 py-2 text-left transition hover:text-amber-300 ${
+                      className={`flex w-full items-center gap-3 py-2.5 text-left transition hover:text-neon ${
                         f.fecha < hoy ? "opacity-40" : ""
                       }`}
                     >
                       <span className="w-12 shrink-0 text-center">
-                        <span className="block text-lg leading-5 font-bold text-red-400">
+                        <span className="block font-titulo text-2xl leading-6 font-bold text-red-500">
                           {Number(f.fecha.slice(8))}
                         </span>
-                        <span className="text-[10px] text-slate-500 uppercase">
-                          {MESES[Number(f.fecha.slice(5, 7)) - 1].slice(0, 3)}
+                        <span className="font-titulo text-xs font-semibold text-slate-400 uppercase">
+                          {mesCorto(f.fecha)}
                         </span>
                       </span>
-                      <span className="text-sm">
-                        {f.nombre}
-                        <span className="block text-xs text-slate-500 first-letter:uppercase">
+                      <span>
+                        <span className="block font-semibold">{f.nombre}</span>
+                        <span className="block text-xs text-slate-400 first-letter:uppercase">
                           {fechaLarga(f.fecha).split(" ")[0]}
                         </span>
                       </span>
@@ -226,10 +244,10 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
       {/* Botón flotante para agregar */}
       <button
         onClick={() => setEditando(seleccion)}
-        className="fixed right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 grid h-14 w-14 place-items-center rounded-full bg-amber-400 text-3xl text-slate-950 shadow-xl shadow-amber-400/20 transition hover:scale-105 lg:hidden"
+        className="corte fixed right-4 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-20 grid h-14 w-14 place-items-center bg-neon text-black shadow-xl transition [--c:12px] active:scale-95 lg:hidden"
         aria-label="Agregar evento"
       >
-        +
+        <Plus size={30} strokeWidth={2.75} />
       </button>
 
       {diaAbierto && (
@@ -255,6 +273,7 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
   );
 }
 
+/** Ventana que se abre encima del calendario al tocar un día. */
 function PanelDia(props: {
   fecha: ClaveFecha;
   festivo?: string;
@@ -264,61 +283,82 @@ function PanelDia(props: {
   onEditar: (e: Evento) => void;
   onCerrar: () => void;
 }) {
+  // "sábado 27 de febrero" (con el año solo si no es el actual)
+  const texto = fechaLarga(props.fecha, props.fecha.slice(0, 4) !== String(new Date().getFullYear()));
   return (
     <div
-      className="fixed inset-0 z-30 flex items-end justify-center bg-slate-950/70 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-30 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={props.onCerrar}
     >
-    <section
-      onClick={(ev) => ev.stopPropagation()}
-      className="tarjeta max-h-[85dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-b-none pb-[max(1rem,env(safe-area-inset-bottom))] sm:rounded-b-2xl"
-    >
-      <div className="flex items-center gap-2">
-        <h3 className="text-lg font-semibold first-letter:uppercase">{fechaLarga(props.fecha, true)}</h3>
-        <button onClick={props.onCerrar} className="boton-icono ml-auto shrink-0" aria-label="Cerrar">
-          ✕
-        </button>
-      </div>
-      {props.festivo && (
-        <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">🇨🇴 Festivo · {props.festivo}</p>
-      )}
-      {props.eventos.length === 0 ? (
-        <p className="py-4 text-center text-sm text-slate-500">No hay eventos este día.</p>
-      ) : (
-        <ul className="space-y-2">
-          {props.eventos.map((e) => (
-            <li key={e.id}>
-              <TarjetaEvento evento={e} onClick={() => props.onEditar(e)} />
-            </li>
-          ))}
-        </ul>
-      )}
-      {props.pendientes.length > 0 && (
-        <div>
-          <p className="mb-1 text-xs font-medium text-slate-500 uppercase">Pendientes</p>
-          <ul className="space-y-1">
-            {props.pendientes.map((p) => (
-              <li key={p.id}>
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 accent-amber-400"
-                    checked={p.hecho}
-                    onChange={() => almacenPendientes.guardar({ ...p, hecho: !p.hecho })}
-                  />
-                  <span className={p.hecho ? "text-slate-500 line-through" : ""}>
-                    {p.tipo === "comprar" ? "🛒" : "✅"} {p.texto}
-                  </span>
-                </label>
+      <section
+        onClick={(ev) => ev.stopPropagation()}
+        className="tarjeta max-h-[85dvh] w-full max-w-md space-y-4 overflow-y-auto pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+      >
+        <div className="flex items-start gap-3 pt-1">
+          <span className="mt-2 h-5 w-3 shrink-0 -skew-x-[25deg] bg-neon" />
+          <h3 className="titulo min-w-0 flex-1 text-[1.9rem] leading-none">{texto}</h3>
+          <button
+            onClick={props.onNuevo}
+            className="grid h-11 w-11 shrink-0 place-items-center border-2 border-neon text-neon transition hover:bg-neon hover:text-black"
+            aria-label="Agregar evento"
+          >
+            <Plus size={26} strokeWidth={2.5} />
+          </button>
+          <button onClick={props.onCerrar} className="boton-icono shrink-0" aria-label="Cerrar">
+            <X size={20} />
+          </button>
+        </div>
+
+        {props.festivo && (
+          <p className="corte flex items-center gap-2 bg-red-500/15 px-3 py-2 font-semibold text-red-300 [--c:8px]">
+            <Bandera /> Festivo · {props.festivo}
+          </p>
+        )}
+
+        {props.eventos.length === 0 ? (
+          <p className="py-6 text-center text-slate-400">No hay eventos este día.</p>
+        ) : (
+          <ul className="relative space-y-3 pl-9">
+            {/* Línea de tiempo */}
+            {props.eventos.length > 1 && (
+              <span className="absolute top-8 bottom-8 left-[13px] w-[3px] bg-neon" aria-hidden />
+            )}
+            {props.eventos.map((e) => (
+              <li key={e.id} className="relative">
+                <span
+                  className="absolute top-1/2 h-[18px] w-[18px] -translate-y-1/2 rounded-full border-[3px] border-neon bg-fondo"
+                  style={{ left: "-31px" }}
+                  aria-hidden
+                />
+                <TarjetaEvento evento={e} onClick={() => props.onEditar(e)} />
               </li>
             ))}
           </ul>
-        </div>
-      )}
-      <button className="boton-principal w-full" onClick={props.onNuevo}>
-        + Agregar evento
-      </button>
-    </section>
+        )}
+
+        {props.pendientes.length > 0 && (
+          <div>
+            <p className="mb-1 font-titulo text-sm font-semibold tracking-wider text-slate-400 uppercase">Pendientes</p>
+            <ul className="space-y-1.5">
+              {props.pendientes.map((p) => (
+                <li key={p.id}>
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 accent-neon"
+                      checked={p.hecho}
+                      onChange={() => almacenPendientes.guardar({ ...p, hecho: !p.hecho })}
+                    />
+                    <span className={p.hecho ? "text-slate-500 line-through" : ""}>
+                      {p.tipo === "comprar" ? "🛒" : "✅"} {p.texto}
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
     </div>
   );
 }
@@ -334,9 +374,9 @@ function Proximos(props: {
     .sort((a, b) => a.inicio.localeCompare(b.inicio) || (a.hora || "99").localeCompare(b.hora || "99"))
     .slice(0, 10);
   return (
-    <section className="tarjeta space-y-2">
+    <section className="tarjeta space-y-3">
       {proximos.length === 0 ? (
-        <div className="space-y-3 py-4 text-center text-sm text-slate-500">
+        <div className="space-y-3 py-4 text-center text-slate-400">
           <p>No tienes eventos próximos.</p>
           <button className="boton-principal" onClick={props.onNuevo}>
             + Agregar el primero
@@ -347,10 +387,14 @@ function Proximos(props: {
           const faltan = diasEntre(props.hoy, e.inicio);
           return (
             <div key={e.id}>
-              <p className="mb-1 text-xs text-slate-500">
+              <p className="mb-1 font-titulo text-sm font-semibold tracking-wider text-neon uppercase">
                 {faltan <= 0 ? "Hoy" : faltan === 1 ? "Mañana" : `En ${faltan} días`}
               </p>
-              <TarjetaEvento evento={e} onClick={() => props.onElegir(e.inicio < props.hoy ? props.hoy : e.inicio)} />
+              <TarjetaEvento
+                evento={e}
+                conFecha
+                onClick={() => props.onElegir(e.inicio < props.hoy ? props.hoy : e.inicio)}
+              />
             </div>
           );
         })
@@ -359,22 +403,26 @@ function Proximos(props: {
   );
 }
 
-function TarjetaEvento({ evento: e, onClick }: { evento: Evento; onClick: () => void }) {
+function TarjetaEvento({ evento: e, onClick, conFecha }: { evento: Evento; onClick: () => void; conFecha?: boolean }) {
   const cat = CATEGORIAS[e.categoria];
   const varios = e.fin !== e.inicio;
+  const detalle = [
+    conFecha || varios ? (varios ? `${fechaLarga(e.inicio)} → ${fechaLarga(e.fin)}` : fechaLarga(e.inicio)) : "",
+    e.hora,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   return (
     <button
       onClick={onClick}
-      className="flex w-full items-start gap-3 rounded-xl bg-white/5 p-3 text-left transition hover:bg-white/10"
+      className="corte flex w-full items-center border border-white/10 bg-[linear-gradient(90deg,#14111d_35%,rgb(139_44_245/0.55))] text-left transition [--c:14px] hover:brightness-125"
     >
-      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg text-lg ${cat.color}`}>{cat.icono}</span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium">{e.titulo}</span>
-        <span className="block text-xs text-slate-400 first-letter:uppercase">
-          {varios ? `${fechaLarga(e.inicio)} → ${fechaLarga(e.fin)}` : fechaLarga(e.inicio)}
-          {e.hora && ` · ${e.hora}`}
-        </span>
-        {e.notas && <span className="mt-1 block text-xs whitespace-pre-line text-slate-500">{e.notas}</span>}
+      <span className="grid h-16 w-16 shrink-0 place-items-center text-3xl">{cat.icono}</span>
+      <span className="h-9 w-px shrink-0 bg-white/25" />
+      <span className="min-w-0 flex-1 px-4 py-2">
+        <span className="block truncate text-lg leading-6 font-semibold">{e.titulo}</span>
+        {detalle && <span className="block text-sm text-slate-300 first-letter:uppercase">{detalle}</span>}
+        {e.notas && <span className="mt-0.5 block truncate text-xs text-slate-400">{e.notas}</span>}
       </span>
     </button>
   );

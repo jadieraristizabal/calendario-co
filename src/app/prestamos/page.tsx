@@ -4,10 +4,11 @@ import { useState } from "react";
 import { nuevoId } from "@/lib/almacen";
 import { diasEntre, fechaLarga, type ClaveFecha } from "@/lib/fechas";
 import { escribirPesos, leerPesos, pesos, prestamos, saldo, type Prestamo } from "@/lib/finanzas";
+import { Handshake } from "lucide-react";
 import { Seccion, Vacio } from "@/components/Seccion";
 
 export default function PaginaPrestamos() {
-  return <Seccion titulo="Préstamos" icono="🤝">{(hoy) => <Prestamos hoy={hoy} />}</Seccion>;
+  return <Seccion titulo="Préstamos" icono={<Handshake size={34} />}>{(hoy) => <Prestamos hoy={hoy} />}</Seccion>;
 }
 
 function Prestamos({ hoy }: { hoy: ClaveFecha }) {
@@ -26,8 +27,8 @@ function Prestamos({ hoy }: { hoy: ClaveFecha }) {
   return (
     <>
       <div className="tarjeta">
-        <p className="text-xs text-slate-400">Te deben</p>
-        <p className="mt-1 text-3xl font-bold text-amber-300">{pesos(teDeben)}</p>
+        <p className="font-titulo font-semibold tracking-wide text-slate-300 uppercase">Te deben</p>
+        <p className="titulo mt-1 text-5xl leading-none text-neon">{pesos(teDeben)}</p>
         {personas.length > 0 && (
           <ul className="mt-3 space-y-1 text-sm">
             {personas.map(([persona, valor]) => (
@@ -89,7 +90,7 @@ function TarjetaPrestamo({ p, hoy }: { p: Prestamo; hoy: ClaveFecha }) {
     <li className="tarjeta space-y-2">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">{p.persona}</p>
+          <p className="titulo text-2xl leading-7">{p.persona}</p>
           <p className="text-xs text-slate-500 first-letter:uppercase">
             {fechaLarga(p.fecha, true)}
             {debe > 0 && dias > 0 && ` · hace ${dias} ${dias === 1 ? "día" : "días"}`}
@@ -97,7 +98,7 @@ function TarjetaPrestamo({ p, hoy }: { p: Prestamo; hoy: ClaveFecha }) {
           {p.nota && <p className="mt-1 text-sm text-slate-400">{p.nota}</p>}
         </div>
         <div className="text-right">
-          <p className={`text-lg font-bold ${debe > 0 ? "text-amber-300" : "text-emerald-400"}`}>
+          <p className={`titulo text-2xl ${debe > 0 ? "text-neon" : "text-emerald-400"}`}>
             {debe > 0 ? pesos(debe) : "Pagado ✓"}
           </p>
           {p.abonos.length > 0 && <p className="text-xs text-slate-500">de {pesos(p.valor)}</p>}

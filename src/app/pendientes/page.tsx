@@ -4,10 +4,11 @@ import { useState } from "react";
 import { nuevoId } from "@/lib/almacen";
 import { aClave, deClave, fechaLarga, sumarDias, type ClaveFecha } from "@/lib/fechas";
 import { pendientes, type Pendiente } from "@/lib/finanzas";
+import { SquareCheckBig } from "lucide-react";
 import { Seccion, Vacio } from "@/components/Seccion";
 
 export default function PaginaPendientes() {
-  return <Seccion titulo="Pendientes" icono="✅">{(hoy) => <Pendientes hoy={hoy} />}</Seccion>;
+  return <Seccion titulo="Pendientes" icono={<SquareCheckBig size={34} />}>{(hoy) => <Pendientes hoy={hoy} />}</Seccion>;
 }
 
 const manana = (hoy: ClaveFecha) => aClave(sumarDias(deClave(hoy), 1));
@@ -26,7 +27,7 @@ function Pendientes({ hoy }: { hoy: ClaveFecha }) {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-900 p-1 text-sm">
+      <div className="pestanas" role="tablist">
         {(
           [
             ["hoy", "Hoy", cuenta(hoy, true)],
@@ -35,16 +36,18 @@ function Pendientes({ hoy }: { hoy: ClaveFecha }) {
         ).map(([d, texto, n]) => (
           <button
             key={d}
+            role="tab"
+            aria-selected={dia === d}
             onClick={() => setDia(d)}
-            className={`rounded-lg py-2 transition ${dia === d ? "bg-white/10 text-white" : "text-slate-400"}`}
+            className="pestana"
           >
             {texto}
-            {n > 0 && <span className="ml-1.5 rounded-full bg-amber-400 px-1.5 text-xs text-slate-950">{n}</span>}
+            {n > 0 && <span className="ml-2 inline-grid h-5 min-w-5 place-items-center rounded-full bg-morado px-1 text-xs text-white">{n}</span>}
           </button>
         ))}
       </div>
 
-      <p className="text-sm text-slate-500 first-letter:uppercase">{fechaLarga(fecha)}</p>
+      <p className="titulo text-2xl text-neon">{fechaLarga(fecha)}</p>
 
       <NuevoPendiente fecha={fecha} />
 
@@ -53,7 +56,7 @@ function Pendientes({ hoy }: { hoy: ClaveFecha }) {
         if (!items.length) return null;
         return (
           <section key={tipo} className="tarjeta">
-            <h2 className="mb-2 text-sm font-medium text-slate-400 uppercase">
+            <h2 className="mb-2 font-titulo text-lg font-bold tracking-wide uppercase">
               {tipo === "hacer" ? "✅ Por hacer" : "🛒 Por comprar"}
             </h2>
             <ul className="divide-y divide-white/5">
@@ -70,7 +73,7 @@ function Pendientes({ hoy }: { hoy: ClaveFecha }) {
       {hechos.length > 0 && (
         <section className="tarjeta">
           <div className="mb-2 flex items-center">
-            <h2 className="text-sm font-medium text-slate-500 uppercase">Hechos ({hechos.length})</h2>
+            <h2 className="font-titulo text-lg font-bold tracking-wide text-slate-400 uppercase">Hechos ({hechos.length})</h2>
             <button
               className="ml-auto text-xs text-slate-500 hover:text-red-400"
               onClick={() => hechos.forEach((p) => pendientes.borrar(p.id))}
@@ -108,8 +111,8 @@ function NuevoPendiente({ fecha }: { fecha: ClaveFecha }) {
             key={t}
             type="button"
             onClick={() => setTipo(t)}
-            className={`flex-1 rounded-xl border py-1.5 text-sm transition ${
-              tipo === t ? "border-amber-400 bg-amber-400/10 text-amber-300" : "border-white/10 text-slate-400"
+            className={`corte flex-1 border py-2 font-titulo text-base font-semibold uppercase transition [--c:8px] ${
+              tipo === t ? "border-neon bg-neon/10 text-neon" : "border-white/10 text-slate-400"
             }`}
           >
             {t === "hacer" ? "✅ Hacer" : "🛒 Comprar"}
@@ -137,7 +140,7 @@ function Fila({ p, hoy }: { p: Pendiente; hoy: ClaveFecha }) {
     <li className="flex items-center gap-3 py-2.5">
       <input
         type="checkbox"
-        className="h-5 w-5 shrink-0 accent-amber-400"
+        className="h-5 w-5 shrink-0 accent-neon"
         checked={p.hecho}
         onChange={() => pendientes.guardar({ ...p, hecho: !p.hecho })}
       />
@@ -147,7 +150,7 @@ function Fila({ p, hoy }: { p: Pendiente; hoy: ClaveFecha }) {
       </span>
       {!p.hecho && p.fecha <= hoy && (
         <button
-          className="shrink-0 rounded-lg px-2 py-1 text-xs text-slate-400 hover:bg-white/5"
+          className="shrink-0 px-2 py-1 font-titulo text-sm font-semibold text-slate-400 hover:bg-white/5"
           onClick={() => pendientes.guardar({ ...p, fecha: manana(hoy) })}
         >
           Mañana →
