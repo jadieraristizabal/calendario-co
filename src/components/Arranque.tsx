@@ -30,20 +30,16 @@ const FECHAS_PAREJA: Evento[] = [
   },
 ];
 
-// Gastos del carro de carreras 2026 (pasados del cuaderno). Cada carrera lleva además $1.500.000 de gastos.
-const CARRERAS_2026: [ClaveFecha, number, string][] = [
-  ["2026-03-12", 15_000_000, "Compra"],
-  ["2026-03-27", 15_000_000, "Desarrollo"],
-  ["2026-04-14", 10_000_000, "Desarrollo"],
-  ["2026-04-24", 15_000_000, "Inversión"],
-  ["2026-05-04", 4_000_000, "Inversión"],
-  ["2026-05-20", 30_000_000, "Inversión"],
-  ["2026-06-26", 15_000_000, "Inversión"],
-  ["2026-07-10", 5_000_000, "Inversión"],
-  ["2026-08-18", 31_000_000, "Inversión"],
-  ["2026-10-19", 10_000_000, "Inversión"],
-  ["2026-10-19", 15_000_000, "Inversión"],
-  ["2026-12-06", 15_000_000, "Inversión"],
+// Las 7 carreras de 2026 (CNA, Autódromo de Tocancipá, y Bucaramanga) con lo invertido antes de cada una.
+type Carrera = { nombre: string; inicio: ClaveFecha; fin?: ClaveFecha; lugar: string; gastos: [ClaveFecha, number, string][] };
+const CARRERAS_2026: Carrera[] = [
+  { nombre: "Los 100 Minutos", inicio: "2026-03-14", lugar: "CNA · Tocancipá", gastos: [["2026-03-12", 15_000_000, "Compra"], ["2026-03-27", 15_000_000, "Desarrollo"]] },
+  { nombre: "Bucaramanga", inicio: "2026-04-24", lugar: "Bucaramanga", gastos: [["2026-04-14", 10_000_000, "Desarrollo"], ["2026-04-24", 15_000_000, "Inversión"]] },
+  { nombre: "Las 60 Vueltas", inicio: "2026-05-09", lugar: "CNA · Tocancipá", gastos: [["2026-05-04", 4_000_000, "Inversión"], ["2026-05-20", 30_000_000, "Inversión"]] },
+  { nombre: "Las 3 Horas de Bogotá", inicio: "2026-07-11", lugar: "CNA · Tocancipá", gastos: [["2026-06-26", 15_000_000, "Inversión"], ["2026-07-10", 5_000_000, "Inversión"]] },
+  { nombre: "Reto Triple Tortugas", inicio: "2026-09-05", lugar: "CNA · Tocancipá", gastos: [["2026-08-18", 31_000_000, "Inversión"]] },
+  { nombre: "La Doble 100", inicio: "2026-10-24", lugar: "CNA · Tocancipá", gastos: [["2026-10-19", 10_000_000, "Inversión"], ["2026-10-19", 15_000_000, "Inversión"]] },
+  { nombre: "Las 6 Horas", inicio: "2026-12-04", fin: "2026-12-05", lugar: "CNA · Tocancipá", gastos: [["2026-12-06", 15_000_000, "Inversión"]] },
 ];
 const GASTOS_POR_CARRERA = 1_500_000;
 
@@ -61,7 +57,7 @@ export function Arranque() {
     // Espera un momento para que primero lleguen los datos de la nube
     const t = setTimeout(() => {
       sembrarFechasPareja();
-      sembrarCarreras2026();
+      corregirCarreras2026();
       crearRecordatorios(hoy);
     }, 4000);
     return () => clearTimeout(t);
@@ -79,21 +75,28 @@ function sembrarFechasPareja() {
   localStorage.setItem(marca, "1");
 }
 
-/** Agrega una sola vez las 12 carreras de 2026: en el calendario y en Gastos → Carro. */
-function sembrarCarreras2026() {
-  const marca = "calendario-co:sembrado-carreras-2026";
+/** Quita la versión anterior (12 carreras) y carga una sola vez las 7 carreras con sus gastos. */
+function corregirCarreras2026() {
+  const marca = "calendario-co:carreras-2026-v2";
   if (localStorage.getItem(marca)) return;
+  const viejo = (id: string) => /^carrera-2026-\d+(-inversion|-gastos)?$/.test(id);
+  eventos.leer().filter((e) => viejo(e.id)).forEach((e) => eventos.borrar(e.id));
+  gastos.leer().filter((g) => viejo(g.id)).forEach((g) => gastos.borrar(g.id));
+
   const idsEventos = new Set(eventos.leer().map((e) => e.id));
   const idsGastos = new Set(gastos.leer().map((g) => g.id));
-  CARRERAS_2026.forEach(([fecha, valor, concepto], i) => {
+  CARRERAS_2026.forEach((c, i) => {
     const n = i + 1;
-    const id = `carrera-2026-${n}`;
+    const id = `carrera26-${n}`;
+    const titulo = `Carrera ${n} · ${c.nombre}`;
     if (!idsEventos.has(id))
-      eventos.guardar({ id, titulo: `Carrera ${n}`, categoria: "carros", inicio: fecha, fin: fecha, hora: "", notas: "" });
-    if (!idsGastos.has(`${id}-inversion`))
-      gastos.guardar({ id: `${id}-inversion`, actividad: "Carro", concepto: `Carrera ${n} · ${concepto}`, valor, fecha });
+      eventos.guardar({ id, titulo, categoria: "carros", inicio: c.inicio, fin: c.fin ?? c.inicio, hora: "", notas: c.lugar });
+    c.gastos.forEach(([fecha, valor, concepto], j) => {
+      const idGasto = `${id}-${j + 1}`;
+      if (!idsGastos.has(idGasto)) gastos.guardar({ id: idGasto, actividad: "Carro", concepto: `${titulo} · ${concepto}`, valor, fecha });
+    });
     if (!idsGastos.has(`${id}-gastos`))
-      gastos.guardar({ id: `${id}-gastos`, actividad: "Carro", concepto: `Carrera ${n} · Gastos`, valor: GASTOS_POR_CARRERA, fecha });
+      gastos.guardar({ id: `${id}-gastos`, actividad: "Carro", concepto: `${titulo} · Gastos`, valor: GASTOS_POR_CARRERA, fecha: c.inicio });
   });
   localStorage.setItem(marca, "1");
 }
