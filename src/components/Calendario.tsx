@@ -2,10 +2,27 @@
 
 import { CalendarDays, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { aClave, DIAS_CORTOS, diasEntre, fechaLarga, MESES, semanasDelMes, type ClaveFecha } from "@/lib/fechas";
+import {
+  aClave,
+  DIAS_CORTOS,
+  diasEntre,
+  fechaLarga,
+  MESES,
+  semanasDelMes,
+  type ClaveFecha,
+} from "@/lib/fechas";
 import { festivosDelAnio, mapaFestivos } from "@/lib/festivos";
-import { CATEGORIAS, eventos as almacenEventos, eventosDelDia, proximasFechas, type Evento } from "@/lib/eventos";
-import { pendientes as almacenPendientes, type Pendiente } from "@/lib/finanzas";
+import {
+  CATEGORIAS,
+  eventos as almacenEventos,
+  eventosDelDia,
+  proximasFechas,
+  type Evento,
+} from "@/lib/eventos";
+import {
+  pendientes as almacenPendientes,
+  type Pendiente,
+} from "@/lib/finanzas";
 import { useHoy } from "@/lib/hoy";
 import { Bandera } from "./Bandera";
 import { FormEvento } from "./FormEvento";
@@ -18,7 +35,8 @@ export function Calendario() {
   return <CalendarioCliente hoy={hoy} />;
 }
 
-const mesCorto = (clave: ClaveFecha) => MESES[Number(clave.slice(5, 7)) - 1].slice(0, 3);
+const mesCorto = (clave: ClaveFecha) =>
+  MESES[Number(clave.slice(5, 7)) - 1].slice(0, 3);
 
 function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
   const eventos = almacenEventos.useLista();
@@ -31,7 +49,10 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
   const [diaAbierto, setDiaAbierto] = useState<ClaveFecha | null>(null);
 
   const semanas = useMemo(() => semanasDelMes(anio, mes), [anio, mes]);
-  const festivos = useMemo(() => mapaFestivos(anio - 1, anio, anio + 1), [anio]);
+  const festivos = useMemo(
+    () => mapaFestivos(anio - 1, anio, anio + 1),
+    [anio],
+  );
 
   /** Lleva el calendario al mes de la fecha y (si abrir) muestra el día encima. */
   function irA(fecha: ClaveFecha, abrir = true) {
@@ -48,9 +69,10 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
   }
 
   const anioHoy = Number(hoy.slice(0, 4));
-  const proximoFestivo = [...festivosDelAnio(anioHoy), ...festivosDelAnio(anioHoy + 1)].find(
-    (f) => f.fecha >= hoy,
-  )!;
+  const proximoFestivo = [
+    ...festivosDelAnio(anioHoy),
+    ...festivosDelAnio(anioHoy + 1),
+  ].find((f) => f.fecha >= hoy)!;
   const faltan = diasEntre(hoy, proximoFestivo.fecha);
 
   return (
@@ -69,7 +91,12 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
         >
           <span className="inclinado flex items-center gap-2 bg-fondo px-4 py-1.5 font-titulo text-sm font-semibold">
             <CalendarDays size={16} className="text-neon" />
-            Próximo festivo · {faltan === 0 ? "hoy" : faltan === 1 ? "mañana" : `${Number(proximoFestivo.fecha.slice(8))} ${mesCorto(proximoFestivo.fecha)}`}
+            Próximo festivo ·{" "}
+            {faltan === 0
+              ? "hoy"
+              : faltan === 1
+                ? "mañana"
+                : `${Number(proximoFestivo.fecha.slice(8))} ${mesCorto(proximoFestivo.fecha)}`}
           </span>
         </button>
       </header>
@@ -79,7 +106,9 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
         <section className="min-w-0">
           <div className="mb-4 flex items-end gap-3">
             <div className="min-w-0">
-              <h2 className="titulo truncate text-[clamp(2.75rem,13vw,4rem)] leading-[0.9]">{MESES[mes]}</h2>
+              <h2 className="titulo truncate text-[clamp(2.75rem,13vw,4rem)] leading-[0.9]">
+                {MESES[mes]}
+              </h2>
               <p className="titulo text-4xl leading-none text-neon">{anio}</p>
             </div>
             <div className="ml-auto flex shrink-0 items-stretch pb-1">
@@ -116,7 +145,10 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
             <div className="tarjeta p-2! sm:p-3!">
               <div className="grid grid-cols-7 pb-2 text-center font-titulo text-base font-semibold tracking-wide uppercase">
                 {DIAS_CORTOS.map((d, i) => (
-                  <div key={d} className={i === 6 ? "text-festivo" : "text-slate-200"}>
+                  <div
+                    key={d}
+                    className={i === 6 ? "text-festivo" : "text-slate-200"}
+                  >
                     {d}
                   </div>
                 ))}
@@ -138,7 +170,9 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
                         setDiaAbierto(clave);
                       }}
                       className={`relative flex min-h-[4.25rem] flex-col items-stretch gap-0.5 p-1 transition sm:min-h-24 sm:p-1.5 ${
-                        esHoy ? "bg-neon text-black" : "bg-[#0a090f] hover:bg-[#17131f]"
+                        esHoy
+                          ? "bg-neon text-black"
+                          : "bg-[#0a090f] hover:bg-[#17131f]"
                       } ${seleccion === clave && !esHoy ? "outline-2 -outline-offset-2 outline-neon/70" : ""} ${
                         fueraDelMes ? "[&>*]:opacity-30" : ""
                       }`}
@@ -152,7 +186,9 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
                       </span>
                       {/* Franja de festivo */}
                       {festivo && (
-                        <span className={`absolute inset-x-0 top-0 h-1 ${esHoy ? "bg-black/60" : "bg-festivo"}`} />
+                        <span
+                          className={`absolute inset-x-0 top-0 h-1 ${esHoy ? "bg-black/60" : "bg-festivo"}`}
+                        />
                       )}
                       {festivo && (
                         <span
@@ -164,11 +200,17 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
                       {/* Celular: la figura de cada evento. Pantalla grande: figura y nombre */}
                       {delDia.length > 0 && (
                         <span className="flex flex-wrap justify-center text-[17px] leading-5 sm:hidden">
-                          {delDia.slice(0, delDia.length > 3 ? 2 : 3).map((e) => (
-                            <span key={e.id}>{CATEGORIAS[e.categoria].icono}</span>
-                          ))}
+                          {delDia
+                            .slice(0, delDia.length > 3 ? 2 : 3)
+                            .map((e) => (
+                              <span key={e.id}>
+                                {CATEGORIAS[e.categoria].icono}
+                              </span>
+                            ))}
                           {delDia.length > 3 && (
-                            <span className="font-titulo text-xs leading-5 font-bold opacity-70">+{delDia.length - 2}</span>
+                            <span className="font-titulo text-xs leading-5 font-bold opacity-70">
+                              +{delDia.length - 2}
+                            </span>
                           )}
                         </span>
                       )}
@@ -181,7 +223,9 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
                         </span>
                       ))}
                       {delDia.length > 3 && (
-                        <span className="hidden text-left text-[10px] opacity-60 sm:block">+{delDia.length - 3} más</span>
+                        <span className="hidden text-left text-[10px] opacity-60 sm:block">
+                          +{delDia.length - 3} más
+                        </span>
                       )}
                     </button>
                   );
@@ -201,14 +245,25 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
                 ["festivos", `Festivos ${anio}`],
               ] as const
             ).map(([p, texto]) => (
-              <button key={p} role="tab" aria-selected={pestana === p} onClick={() => setPestana(p)} className="pestana">
+              <button
+                key={p}
+                role="tab"
+                aria-selected={pestana === p}
+                onClick={() => setPestana(p)}
+                className="pestana"
+              >
                 {texto}
               </button>
             ))}
           </div>
 
           {pestana === "proximos" && (
-            <Proximos hoy={hoy} eventos={eventos} onElegir={irA} onNuevo={() => setEditando(hoy)} />
+            <Proximos
+              hoy={hoy}
+              eventos={eventos}
+              onElegir={irA}
+              onNuevo={() => setEditando(hoy)}
+            />
           )}
 
           {pestana === "festivos" && (
@@ -259,7 +314,10 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
       {diaAbierto && (
         <PanelDia
           fecha={diaAbierto}
-          festivo={festivos.get(diaAbierto) ?? mapaFestivos(Number(diaAbierto.slice(0, 4))).get(diaAbierto)}
+          festivo={
+            festivos.get(diaAbierto) ??
+            mapaFestivos(Number(diaAbierto.slice(0, 4))).get(diaAbierto)
+          }
           eventos={eventosDelDia(eventos, diaAbierto)}
           pendientes={pendientes.filter((p) => p.fecha === diaAbierto)}
           onNuevo={() => setEditando(diaAbierto)}
@@ -290,7 +348,10 @@ function PanelDia(props: {
   onCerrar: () => void;
 }) {
   // "sábado 27 de febrero" (con el año solo si no es el actual)
-  const texto = fechaLarga(props.fecha, props.fecha.slice(0, 4) !== String(new Date().getFullYear()));
+  const texto = fechaLarga(
+    props.fecha,
+    props.fecha.slice(0, 4) !== String(new Date().getFullYear()),
+  );
   return (
     <div
       className="fixed inset-0 z-30 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4"
@@ -302,7 +363,9 @@ function PanelDia(props: {
       >
         <div className="flex items-start gap-3 pt-1">
           <span className="mt-2 h-5 w-3 shrink-0 -skew-x-[25deg] bg-neon" />
-          <h3 className="titulo min-w-0 flex-1 text-[1.9rem] leading-none">{texto}</h3>
+          <h3 className="titulo min-w-0 flex-1 text-[1.9rem] leading-none">
+            {texto}
+          </h3>
           <button
             onClick={props.onNuevo}
             className="grid h-11 w-11 shrink-0 place-items-center border-2 border-neon text-neon transition hover:bg-neon hover:text-black"
@@ -310,7 +373,11 @@ function PanelDia(props: {
           >
             <Plus size={26} strokeWidth={2.5} />
           </button>
-          <button onClick={props.onCerrar} className="boton-icono shrink-0" aria-label="Cerrar">
+          <button
+            onClick={props.onCerrar}
+            className="boton-icono shrink-0"
+            aria-label="Cerrar"
+          >
             <X size={20} />
           </button>
         </div>
@@ -322,12 +389,17 @@ function PanelDia(props: {
         )}
 
         {props.eventos.length === 0 ? (
-          <p className="py-6 text-center text-slate-400">No hay eventos este día.</p>
+          <p className="py-6 text-center text-slate-400">
+            No hay eventos este día.
+          </p>
         ) : (
           <ul className="relative space-y-3 pl-9">
             {/* Línea de tiempo */}
             {props.eventos.length > 1 && (
-              <span className="absolute top-8 bottom-8 left-[13px] w-[3px] bg-neon" aria-hidden />
+              <span
+                className="absolute top-8 bottom-8 left-[13px] w-[3px] bg-neon"
+                aria-hidden
+              />
             )}
             {props.eventos.map((e) => (
               <li key={e.id} className="relative">
@@ -344,7 +416,9 @@ function PanelDia(props: {
 
         {props.pendientes.length > 0 && (
           <div>
-            <p className="mb-1 font-titulo text-sm font-semibold tracking-wider text-slate-400 uppercase">Pendientes</p>
+            <p className="mb-1 font-titulo text-sm font-semibold tracking-wider text-slate-400 uppercase">
+              Pendientes
+            </p>
             <ul className="space-y-1.5">
               {props.pendientes.map((p) => (
                 <li key={p.id}>
@@ -353,9 +427,13 @@ function PanelDia(props: {
                       type="checkbox"
                       className="h-4 w-4 accent-neon"
                       checked={p.hecho}
-                      onChange={() => almacenPendientes.guardar({ ...p, hecho: !p.hecho })}
+                      onChange={() =>
+                        almacenPendientes.guardar({ ...p, hecho: !p.hecho })
+                      }
                     />
-                    <span className={p.hecho ? "text-slate-500 line-through" : ""}>
+                    <span
+                      className={p.hecho ? "text-slate-500 line-through" : ""}
+                    >
                       {p.tipo === "comprar" ? "🛒" : "✅"} {p.texto}
                     </span>
                   </label>
@@ -369,45 +447,92 @@ function PanelDia(props: {
   );
 }
 
+/** Lista compacta (igual que la de festivos) con lo que viene. */
 function Proximos(props: {
   hoy: ClaveFecha;
   eventos: Evento[];
   onElegir: (fecha: ClaveFecha) => void;
   onNuevo: () => void;
 }) {
-  const proximos = proximasFechas(props.eventos, props.hoy, 10);
+  const proximos = proximasFechas(props.eventos, props.hoy, 15);
+  if (proximos.length === 0) {
+    return (
+      <section className="tarjeta space-y-3 py-6 text-center text-slate-400">
+        <p>No tienes eventos próximos.</p>
+        <button className="boton-principal" onClick={props.onNuevo}>
+          + Agregar el primero
+        </button>
+      </section>
+    );
+  }
   return (
-    <section className="tarjeta space-y-3">
-      {proximos.length === 0 ? (
-        <div className="space-y-3 py-4 text-center text-slate-400">
-          <p>No tienes eventos próximos.</p>
-          <button className="boton-principal" onClick={props.onNuevo}>
-            + Agregar el primero
-          </button>
-        </div>
-      ) : (
-        proximos.map(({ evento: e, fecha }) => {
+    <section className="tarjeta">
+      <ul className="divide-y divide-white/10">
+        {proximos.map(({ evento: e, fecha }) => {
           const faltan = diasEntre(props.hoy, fecha);
+          const cuando =
+            faltan <= 0 ? "Hoy" : faltan === 1 ? "Mañana" : `En ${faltan} días`;
+          const extra = [
+            e.repetir === "mes"
+              ? "cada mes"
+              : e.repetir === "anio"
+                ? "cada año"
+                : "",
+            !e.repetir && e.fin !== e.inicio
+              ? `hasta el ${Number(e.fin.slice(8))} ${mesCorto(e.fin)}`
+              : "",
+            e.hora,
+          ].filter(Boolean);
           return (
-            <div key={e.id}>
-              <p className="mb-1 font-titulo text-sm font-semibold tracking-wider text-neon uppercase">
-                {faltan <= 0 ? "Hoy" : faltan === 1 ? "Mañana" : `En ${faltan} días`}
-              </p>
-              <TarjetaEvento evento={e} fecha={fecha} conFecha onClick={() => props.onElegir(fecha)} />
-            </div>
+            <li key={e.id}>
+              <button
+                onClick={() => props.onElegir(fecha)}
+                className="flex w-full items-center gap-3 py-2.5 text-left transition hover:text-neon"
+              >
+                <span className="w-12 shrink-0 text-center">
+                  <span className="block font-titulo text-2xl leading-6 font-bold text-neon">
+                    {Number(fecha.slice(8))}
+                  </span>
+                  <span className="font-titulo text-xs font-semibold text-slate-400 uppercase">
+                    {mesCorto(fecha)}
+                  </span>
+                </span>
+                <span className="text-2xl">
+                  {CATEGORIAS[e.categoria].icono}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">
+                    {e.titulo}
+                  </span>
+                  <span className="block truncate text-xs text-slate-400">
+                    <span className="font-semibold text-neon">{cuando}</span>
+                    {extra.length > 0 && ` · ${extra.join(" · ")}`}
+                  </span>
+                </span>
+              </button>
+            </li>
           );
-        })
-      )}
+        })}
+      </ul>
     </section>
   );
 }
 
-function TarjetaEvento(props: { evento: Evento; fecha?: ClaveFecha; onClick: () => void; conFecha?: boolean }) {
+function TarjetaEvento(props: {
+  evento: Evento;
+  fecha?: ClaveFecha;
+  onClick: () => void;
+  conFecha?: boolean;
+}) {
   const { evento: e, onClick, conFecha } = props;
   const cat = CATEGORIAS[e.categoria];
   const varios = !e.repetir && e.fin !== e.inicio;
   const detalle = [
-    conFecha || varios ? (varios ? `${fechaLarga(e.inicio)} → ${fechaLarga(e.fin)}` : fechaLarga(props.fecha ?? e.inicio)) : "",
+    conFecha || varios
+      ? varios
+        ? `${fechaLarga(e.inicio)} → ${fechaLarga(e.fin)}`
+        : fechaLarga(props.fecha ?? e.inicio)
+      : "",
     e.hora,
     e.repetir === "mes" ? "cada mes" : e.repetir === "anio" ? "cada año" : "",
   ]
@@ -418,12 +543,24 @@ function TarjetaEvento(props: { evento: Evento; fecha?: ClaveFecha; onClick: () 
       onClick={onClick}
       className="corte flex w-full items-center border border-white/10 bg-[linear-gradient(90deg,#14111d_35%,rgb(139_44_245/0.55))] text-left transition [--c:14px] hover:brightness-125"
     >
-      <span className="grid h-16 w-16 shrink-0 place-items-center text-3xl">{cat.icono}</span>
+      <span className="grid h-16 w-16 shrink-0 place-items-center text-3xl">
+        {cat.icono}
+      </span>
       <span className="h-9 w-px shrink-0 bg-white/25" />
       <span className="min-w-0 flex-1 px-4 py-2">
-        <span className="block truncate text-lg leading-6 font-semibold">{e.titulo}</span>
-        {detalle && <span className="block text-sm text-slate-300 first-letter:uppercase">{detalle}</span>}
-        {e.notas && <span className="mt-0.5 block truncate text-xs text-slate-400">{e.notas}</span>}
+        <span className="block truncate text-lg leading-6 font-semibold">
+          {e.titulo}
+        </span>
+        {detalle && (
+          <span className="block text-sm text-slate-300 first-letter:uppercase">
+            {detalle}
+          </span>
+        )}
+        {e.notas && (
+          <span className="mt-0.5 block truncate text-xs text-slate-400">
+            {e.notas}
+          </span>
+        )}
       </span>
     </button>
   );
