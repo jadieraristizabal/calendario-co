@@ -79,6 +79,17 @@ body::before {
   }
 }
 
+/* En iPhone el campo de fecha se salía del cuadro */
+.campo {
+  min-width: 0;
+}
+input[type="date"].campo {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  text-align: left;
+}
+
 /* Números normales (no "estilo antiguo") en la letra con serifa */
 .font-serif,
 .titulo {

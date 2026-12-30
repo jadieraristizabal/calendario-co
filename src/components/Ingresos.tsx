@@ -13,13 +13,14 @@ import {
 } from "@/lib/finanzas";
 import { Vacio } from "./Seccion";
 
-const FUENTES_BASE = ["Parqueadero", "Sueldo", "Negocio", "Carro"];
+const FUENTES_BASE = ["Parqueadero", "Sueldo", "Negocio", "Familia"];
 
 function iconoFuente(nombre: string) {
   const n = nombre.toLowerCase();
   if (/parque/.test(n)) return "🅿️";
   if (/sueldo|salario|n[oó]mina|trabajo/.test(n)) return "💼";
   if (/negocio|venta/.test(n)) return "🏪";
+  if (/famil|mam[aá]|pap[aá]|herman/.test(n)) return "👨‍👩‍👧";
   if (/carro|carrera|premio/.test(n)) return "🏎️";
   if (/arriendo|renta/.test(n)) return "🏠";
   return "💰";
