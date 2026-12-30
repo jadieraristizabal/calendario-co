@@ -23,7 +23,8 @@ export function FormEvento(props: { inicial: Evento | null; fecha: ClaveFecha; o
   function guardar(ev: React.FormEvent) {
     ev.preventDefault();
     const fin = variosDias && e.fin > e.inicio ? e.fin : e.inicio;
-    eventos.guardar({ ...e, titulo: e.titulo.trim(), notas: e.notas.trim(), fin });
+    const repetir = variosDias ? undefined : e.repetir;
+    eventos.guardar({ ...e, titulo: e.titulo.trim(), notas: e.notas.trim(), fin, repetir });
     props.onCerrar();
   }
 
@@ -51,13 +52,13 @@ export function FormEvento(props: { inicial: Evento | null; fecha: ClaveFecha; o
           </button>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-4 gap-2">
           {(Object.keys(CATEGORIAS) as Categoria[]).map((c) => (
             <button
               key={c}
               type="button"
               onClick={() => cambiar({ categoria: c })}
-              className={`corte border py-2 text-center font-titulo text-sm font-semibold uppercase transition [--c:8px] ${
+              className={`corte border py-2 text-center font-titulo text-xs font-semibold uppercase transition [--c:8px] ${
                 e.categoria === c
                   ? "border-neon bg-neon/10 text-neon"
                   : "border-white/10 text-slate-400 hover:border-white/20"
@@ -125,6 +126,30 @@ export function FormEvento(props: { inicial: Evento | null; fecha: ClaveFecha; o
           />
           Dura varios días (ej. un viaje)
         </label>
+
+        {!variosDias && (
+          <div className="flex items-center gap-2 text-sm text-slate-300">
+            Repetir
+            {(
+              [
+                [undefined, "No"],
+                ["mes", "Cada mes"],
+                ["anio", "Cada año"],
+              ] as const
+            ).map(([valor, texto]) => (
+              <button
+                key={texto}
+                type="button"
+                onClick={() => cambiar({ repetir: valor })}
+                className={`inclinado border px-3 py-1 font-titulo text-xs font-semibold uppercase ${
+                  e.repetir === valor ? "border-neon bg-neon text-black" : "border-white/15 text-slate-400"
+                }`}
+              >
+                {texto}
+              </button>
+            ))}
+          </div>
+        )}
 
         <textarea
           className="campo min-h-20"

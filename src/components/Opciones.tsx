@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { exportarTodo, importarTodo } from "@/lib/almacen";
+import { Cuenta } from "./Cuenta";
 // Se importan para que sus datos entren en la copia de seguridad
 import "@/lib/eventos";
 import "@/lib/finanzas";
@@ -38,6 +39,7 @@ export function Opciones() {
     <details className="tarjeta text-sm">
       <summary className="cursor-pointer font-medium text-slate-300">Más opciones</summary>
       <div className="mt-4 space-y-4">
+        <Cuenta />
         <div className="space-y-2">
           <p className="font-medium">Festivos en el Calendario de Apple</p>
           <p className="text-slate-400">
@@ -56,8 +58,7 @@ export function Opciones() {
         <div className="space-y-2">
           <p className="font-medium">Copia de seguridad</p>
           <p className="text-slate-400">
-            Todo (eventos, pendientes, gastos, préstamos y negocios) se guarda en este dispositivo. Descarga una copia para no
-            perderlo o para pasarlo a otro celular.
+            Descarga una copia de todo (eventos, pendientes, gastos, préstamos y negocios) por si acaso.
           </p>
           <div className="flex gap-2">
             <button className="boton-suave flex-1" onClick={exportarTodo}>

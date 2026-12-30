@@ -7,6 +7,14 @@ export type ConId = { id: string };
 
 const almacenes = new Map<string, Almacen<ConId>>();
 
+/** Cuando hay sesión en la nube, cada cambio local también se envía allá. */
+type Remoto = { guardar(clave: string, item: ConId): void; borrar(clave: string, id: string): void };
+let remoto: Remoto | null = null;
+export function conectarRemoto(r: Remoto | null) {
+  remoto = r;
+}
+export const todosLosAlmacenes = () => [...almacenes.values()];
+
 export type Almacen<T extends ConId> = ReturnType<typeof crearAlmacen<T>>;
 
 export function crearAlmacen<T extends ConId>(clave: string) {
@@ -40,6 +48,7 @@ export function crearAlmacen<T extends ConId>(clave: string) {
     };
   }
 
+  /** Escribe la lista en este dispositivo (sin enviarla a la nube). */
   function guardarTodo(lista: T[]) {
     localStorage.setItem(clave, JSON.stringify(lista));
     oyentes.forEach((cb) => cb());
@@ -55,9 +64,11 @@ export function crearAlmacen<T extends ConId>(clave: string) {
       const lista = leer();
       const existe = lista.some((x) => x.id === item.id);
       guardarTodo(existe ? lista.map((x) => (x.id === item.id ? item : x)) : [...lista, item]);
+      remoto?.guardar(clave, item);
     },
     borrar(id: string) {
       guardarTodo(leer().filter((x) => x.id !== id));
+      remoto?.borrar(clave, id);
     },
   };
   almacenes.set(clave, almacen as unknown as Almacen<ConId>);
@@ -96,6 +107,7 @@ export async function importarTodo(archivo: File) {
     const nuevos = entrantes.filter((x) => typeof x?.id === "string" && !ids.has(x.id));
     agregados += nuevos.length;
     a.guardarTodo([...actuales, ...nuevos]);
+    for (const n of nuevos) remoto?.guardar(clave, n);
   }
   return agregados;
 }

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
 import { Navegacion } from "@/components/Navegacion";
+import { Arranque } from "@/components/Arranque";
 import "./globals.css";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col pt-[env(safe-area-inset-top)] font-sans">
         {children}
         <Navegacion />
+        <Arranque />
       </body>
     </html>
   );

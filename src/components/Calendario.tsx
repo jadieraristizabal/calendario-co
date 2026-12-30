@@ -4,12 +4,13 @@ import { CalendarDays, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { aClave, DIAS_CORTOS, diasEntre, fechaLarga, MESES, semanasDelMes, type ClaveFecha } from "@/lib/fechas";
 import { festivosDelAnio, mapaFestivos } from "@/lib/festivos";
-import { CATEGORIAS, eventos as almacenEventos, eventosDelDia, type Evento } from "@/lib/eventos";
+import { CATEGORIAS, eventos as almacenEventos, eventosDelDia, proximasFechas, type Evento } from "@/lib/eventos";
 import { pendientes as almacenPendientes, type Pendiente } from "@/lib/finanzas";
 import { useHoy } from "@/lib/hoy";
 import { Bandera } from "./Bandera";
 import { FormEvento } from "./FormEvento";
 import { Opciones } from "./Opciones";
+import { Cuenta } from "./Cuenta";
 
 export function Calendario() {
   const hoy = useHoy();
@@ -192,6 +193,7 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
 
         {/* ---------- Próximos / Festivos ---------- */}
         <aside className="min-w-0 space-y-4">
+          <Cuenta soloSiFalta />
           <div className="pestanas" role="tablist">
             {(
               [
@@ -373,10 +375,7 @@ function Proximos(props: {
   onElegir: (fecha: ClaveFecha) => void;
   onNuevo: () => void;
 }) {
-  const proximos = props.eventos
-    .filter((e) => e.fin >= props.hoy)
-    .sort((a, b) => a.inicio.localeCompare(b.inicio) || (a.hora || "99").localeCompare(b.hora || "99"))
-    .slice(0, 10);
+  const proximos = proximasFechas(props.eventos, props.hoy, 10);
   return (
     <section className="tarjeta space-y-3">
       {proximos.length === 0 ? (
@@ -387,18 +386,14 @@ function Proximos(props: {
           </button>
         </div>
       ) : (
-        proximos.map((e) => {
-          const faltan = diasEntre(props.hoy, e.inicio);
+        proximos.map(({ evento: e, fecha }) => {
+          const faltan = diasEntre(props.hoy, fecha);
           return (
             <div key={e.id}>
               <p className="mb-1 font-titulo text-sm font-semibold tracking-wider text-neon uppercase">
                 {faltan <= 0 ? "Hoy" : faltan === 1 ? "Mañana" : `En ${faltan} días`}
               </p>
-              <TarjetaEvento
-                evento={e}
-                conFecha
-                onClick={() => props.onElegir(e.inicio < props.hoy ? props.hoy : e.inicio)}
-              />
+              <TarjetaEvento evento={e} fecha={fecha} conFecha onClick={() => props.onElegir(fecha)} />
             </div>
           );
         })
@@ -407,12 +402,14 @@ function Proximos(props: {
   );
 }
 
-function TarjetaEvento({ evento: e, onClick, conFecha }: { evento: Evento; onClick: () => void; conFecha?: boolean }) {
+function TarjetaEvento(props: { evento: Evento; fecha?: ClaveFecha; onClick: () => void; conFecha?: boolean }) {
+  const { evento: e, onClick, conFecha } = props;
   const cat = CATEGORIAS[e.categoria];
-  const varios = e.fin !== e.inicio;
+  const varios = !e.repetir && e.fin !== e.inicio;
   const detalle = [
-    conFecha || varios ? (varios ? `${fechaLarga(e.inicio)} → ${fechaLarga(e.fin)}` : fechaLarga(e.inicio)) : "",
+    conFecha || varios ? (varios ? `${fechaLarga(e.inicio)} → ${fechaLarga(e.fin)}` : fechaLarga(props.fecha ?? e.inicio)) : "",
     e.hora,
+    e.repetir === "mes" ? "cada mes" : e.repetir === "anio" ? "cada año" : "",
   ]
     .filter(Boolean)
     .join(" · ");
