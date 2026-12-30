@@ -1,6 +1,18 @@
 "use client";
 
-import { CalendarDays, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
+import {
+  Bike,
+  Cake,
+  CalendarDays,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  Plane,
+  Plus,
+  Trophy,
+  X,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   aClave,
@@ -13,10 +25,10 @@ import {
 } from "@/lib/fechas";
 import { festivosDelAnio, mapaFestivos } from "@/lib/festivos";
 import {
-  CATEGORIAS,
   eventos as almacenEventos,
   eventosDelDia,
   proximasFechas,
+  type Categoria,
   type Evento,
 } from "@/lib/eventos";
 import {
@@ -24,10 +36,10 @@ import {
   type Pendiente,
 } from "@/lib/finanzas";
 import { useHoy } from "@/lib/hoy";
-import { Bandera } from "./Bandera";
 import { FormEvento } from "./FormEvento";
 import { Opciones } from "./Opciones";
 import { Cuenta } from "./Cuenta";
+import { BanderaCuadros, Logo } from "./Logo";
 
 export function Calendario() {
   const hoy = useHoy();
@@ -37,6 +49,43 @@ export function Calendario() {
 
 const mesCorto = (clave: ClaveFecha) =>
   MESES[Number(clave.slice(5, 7)) - 1].slice(0, 3);
+const diaCorto = (clave: ClaveFecha) => {
+  const d = fechaLarga(clave).split(" ")[0];
+  return d.charAt(0).toUpperCase() + d.slice(1, 3);
+};
+
+const AZUL = "#4a9eff";
+const COBRE = "#e3956a";
+const VERDE = "#34c759";
+
+/** Figura y color de cada tipo de evento (sobrio, en línea). */
+function IconoEvento({
+  categoria,
+  size = 22,
+}: {
+  categoria: Categoria;
+  size?: number;
+}) {
+  const props = { size, strokeWidth: 1.6 };
+  switch (categoria) {
+    case "carros":
+      return <BanderaCuadros className="h-5 w-6" />;
+    case "futbol":
+      return <Trophy {...props} />;
+    case "viaje":
+      return <Plane {...props} />;
+    case "bici":
+      return <Bike {...props} />;
+    case "cumple":
+      return <Cake {...props} />;
+    case "pareja":
+      return <Heart {...props} fill={COBRE} color={COBRE} />;
+    default:
+      return <CalendarDays {...props} />;
+  }
+}
+const colorEvento = (c: Categoria) =>
+  c === "pareja" ? COBRE : c === "carros" ? "#9ca3af" : AZUL;
 
 function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
   const eventos = almacenEventos.useLista();
@@ -45,14 +94,23 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
   const [mes, setMes] = useState(() => Number(hoy.slice(5, 7)) - 1);
   const [seleccion, setSeleccion] = useState<ClaveFecha>(hoy);
   const [editando, setEditando] = useState<Evento | ClaveFecha | null>(null);
-  const [pestana, setPestana] = useState<"festivos" | "proximos">("proximos");
+  const [verFestivos, setVerFestivos] = useState(false);
   const [diaAbierto, setDiaAbierto] = useState<ClaveFecha | null>(null);
 
-  const semanas = useMemo(() => semanasDelMes(anio, mes), [anio, mes]);
+  // Solo las semanas que tienen días de este mes
+  const semanas = useMemo(
+    () =>
+      semanasDelMes(anio, mes).filter((s) =>
+        s.some((d) => d.getMonth() === mes),
+      ),
+    [anio, mes],
+  );
   const festivos = useMemo(
     () => mapaFestivos(anio - 1, anio, anio + 1),
     [anio],
   );
+  const enEsteMes =
+    anio === Number(hoy.slice(0, 4)) && mes === Number(hoy.slice(5, 7)) - 1;
 
   /** Lleva el calendario al mes de la fecha y (si abrir) muestra el día encima. */
   function irA(fecha: ClaveFecha, abrir = true) {
@@ -68,234 +126,185 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
     setMes(d.getMonth());
   }
 
-  const anioHoy = Number(hoy.slice(0, 4));
-  const proximoFestivo = [
-    ...festivosDelAnio(anioHoy),
-    ...festivosDelAnio(anioHoy + 1),
-  ].find((f) => f.fecha >= hoy)!;
-  const faltan = diasEntre(hoy, proximoFestivo.fecha);
-
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-3 pt-4 pb-32 sm:px-6">
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-32 sm:px-6">
       {/* ---------- Encabezado ---------- */}
-      <header className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h1 className="flex items-center gap-2 font-titulo text-2xl font-bold">
-          <Bandera className="h-4 w-7" />
-          Calendario <span className="text-neon">CO</span>
+      <header className="relative mb-5 overflow-hidden border-b border-white/10 pb-4">
+        <Logo />
+        <h1 className="mt-2 text-[2rem] leading-tight font-light tracking-wide">
+          Mi Calendario
         </h1>
-        <span className="hidden h-6 w-px bg-white/20 min-[400px]:block" />
-        <button
-          onClick={() => irA(proximoFestivo.fecha)}
-          className="inclinado flex items-center gap-2 bg-neon/90 p-px transition hover:bg-neon"
-          title={proximoFestivo.nombre}
+        <p className="mt-1 text-[11px] tracking-[0.32em] text-slate-300 uppercase">
+          Negocio · Personal · Competencia
+        </p>
+        {/* Franjas diagonales en la esquina */}
+        <span
+          className="pointer-events-none absolute -right-6 bottom-0 h-24 w-28"
+          aria-hidden
         >
-          <span className="inclinado flex items-center gap-2 bg-fondo px-4 py-1.5 font-titulo text-sm font-semibold">
-            <CalendarDays size={16} className="text-neon" />
-            Próximo festivo ·{" "}
-            {faltan === 0
-              ? "hoy"
-              : faltan === 1
-                ? "mañana"
-                : `${Number(proximoFestivo.fecha.slice(8))} ${mesCorto(proximoFestivo.fecha)}`}
-          </span>
-        </button>
+          <span className="absolute right-12 bottom-[-20px] h-36 w-6 rotate-[40deg] bg-white/[0.06]" />
+          <span className="absolute right-4 bottom-[-20px] h-36 w-[3px] rotate-[40deg] bg-neon" />
+        </span>
       </header>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         {/* ---------- Mes ---------- */}
         <section className="min-w-0">
-          <div className="mb-4 flex items-end gap-3">
-            <div className="min-w-0">
-              <h2 className="titulo truncate text-[clamp(2.75rem,13vw,4rem)] leading-[0.9]">
-                {MESES[mes]}
+          <div className="flex items-center">
+            <button
+              className="p-2 text-slate-200 transition hover:text-neon"
+              onClick={() => moverMes(-1)}
+              aria-label="Mes anterior"
+            >
+              <ChevronLeft size={26} strokeWidth={1.6} />
+            </button>
+            <div className="flex-1 text-center">
+              <h2 className="font-serif text-[2.4rem] leading-none font-semibold capitalize">
+                {MESES[mes]} {anio}
               </h2>
-              <p className="titulo text-4xl leading-none text-neon">{anio}</p>
+              <span className="mx-auto mt-2 block h-[3px] w-14 rounded-full bg-neon" />
             </div>
-            <div className="ml-auto flex shrink-0 items-stretch pb-1">
+            <button
+              className="p-2 text-slate-200 transition hover:text-neon"
+              onClick={() => moverMes(1)}
+              aria-label="Mes siguiente"
+            >
+              <ChevronRight size={26} strokeWidth={1.6} />
+            </button>
+          </div>
+          <div className="h-7 text-center">
+            {!enEsteMes && (
               <button
-                className="inclinado border-0 bg-white/10 px-4 py-2 transition hover:text-neon"
-                onClick={() => moverMes(-1)}
-                aria-label="Mes anterior"
-              >
-                <ChevronLeft size={22} />
-              </button>
-              <button
-                className="inclinado -mx-1 bg-neon px-5 py-2 font-titulo text-xl font-bold text-black"
+                className="mt-1.5 text-xs tracking-[0.2em] text-neon uppercase"
                 onClick={() => irA(hoy, false)}
               >
-                Hoy
+                Volver a hoy
               </button>
-              <button
-                className="inclinado bg-white/10 px-4 py-2 transition hover:text-neon"
-                onClick={() => moverMes(1)}
-                aria-label="Mes siguiente"
-              >
-                <ChevronRight size={22} />
-              </button>
-            </div>
+            )}
           </div>
 
-          <div className="relative">
-            {/* Adorno: línea neón en L y rayitas */}
-            <span className="pointer-events-none absolute -top-2 -left-2 h-28 w-5 border-t-[3px] border-l-[3px] border-neon [clip-path:polygon(0_0,100%_0,100%_6px,6px_6px,6px_100%,0_100%)]" />
-            <span className="pointer-events-none absolute -top-5 left-24 font-titulo text-xl font-black tracking-[-0.2em] text-morado/80 italic">
-              {"////"}
-            </span>
+          <div className="grid grid-cols-7 pb-1 text-center text-[13px] tracking-wider text-slate-300 uppercase">
+            {DIAS_CORTOS.map((d) => (
+              <div key={d}>{d}</div>
+            ))}
+          </div>
 
-            <div className="tarjeta p-2! sm:p-3!">
-              <div className="grid grid-cols-7 pb-2 text-center font-titulo text-base font-semibold tracking-wide uppercase">
-                {DIAS_CORTOS.map((d, i) => (
-                  <div
-                    key={d}
-                    className={i === 6 ? "text-festivo" : "text-slate-200"}
+          <div className="grid grid-cols-7 gap-y-1.5">
+            {semanas.flat().map((d) => {
+              const clave = aClave(d);
+              if (d.getMonth() !== mes) return <span key={clave} />;
+              const festivo = festivos.get(clave);
+              const delDia = eventosDelDia(eventos, clave);
+              const esHoy = clave === hoy;
+              const carrera = delDia.some((e) => e.categoria === "carros");
+              const pareja = delDia.some((e) => e.categoria === "pareja");
+              const otros = delDia.filter(
+                (e) => e.categoria !== "carros" && e.categoria !== "pareja",
+              ).length;
+              return (
+                <button
+                  key={clave}
+                  onClick={() => {
+                    setSeleccion(clave);
+                    setDiaAbierto(clave);
+                  }}
+                  title={festivo}
+                  className={`mx-auto flex h-[3.6rem] w-full max-w-[3.4rem] flex-col items-center justify-start rounded-xl pt-1.5 transition sm:h-20 sm:max-w-none ${
+                    festivo ? "bg-festivo-fondo" : "hover:bg-white/5"
+                  } ${esHoy ? "ring-[1.5px] ring-neon" : seleccion === clave ? "ring-1 ring-white/25" : ""}`}
+                >
+                  <span
+                    className={`font-serif text-[1.55rem] leading-7 font-semibold ${festivo ? "text-white" : ""}`}
                   >
-                    {d}
-                  </div>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-7 gap-px border border-white/15 bg-white/15">
-                {semanas.flat().map((d) => {
-                  const clave = aClave(d);
-                  const festivo = festivos.get(clave);
-                  const delDia = eventosDelDia(eventos, clave);
-                  const fueraDelMes = d.getMonth() !== mes;
-                  const esHoy = clave === hoy;
-                  const resaltado = festivo || d.getDay() === 0;
-                  return (
-                    <button
-                      key={clave}
-                      onClick={() => {
-                        setSeleccion(clave);
-                        setDiaAbierto(clave);
-                      }}
-                      className={`relative flex min-h-[4.25rem] flex-col items-stretch gap-0.5 p-1 transition sm:min-h-24 sm:p-1.5 ${
-                        esHoy
-                          ? "bg-neon text-black"
-                          : "bg-[#0a090f] hover:bg-[#17131f]"
-                      } ${seleccion === clave && !esHoy ? "outline-2 -outline-offset-2 outline-neon/70" : ""} ${
-                        fueraDelMes ? "[&>*]:opacity-30" : ""
-                      }`}
-                    >
+                    {d.getDate()}
+                  </span>
+                  <span className="mt-0.5 flex h-3.5 items-center gap-1">
+                    {festivo && (
+                      <span className="h-[7px] w-[7px] rounded-full bg-festivo" />
+                    )}
+                    {carrera && (
+                      <BanderaCuadros className="h-3 w-3.5 text-slate-200" />
+                    )}
+                    {pareja && <Heart size={11} fill={COBRE} color={COBRE} />}
+                    {otros > 0 && (
                       <span
-                        className={`self-center font-titulo text-2xl leading-7 font-bold sm:self-start sm:text-xl ${
-                          esHoy ? "" : resaltado ? "text-festivo" : ""
-                        }`}
-                      >
-                        {d.getDate()}
-                      </span>
-                      {/* Franja de festivo */}
-                      {festivo && (
-                        <span
-                          className={`absolute inset-x-0 top-0 h-1 ${esHoy ? "bg-black/60" : "bg-festivo"}`}
-                        />
-                      )}
-                      {festivo && (
-                        <span
-                          className={`hidden truncate text-left text-[10px] leading-tight sm:block ${esHoy ? "" : "text-festivo"}`}
-                        >
-                          {festivo}
-                        </span>
-                      )}
-                      {/* Celular: la figura de cada evento. Pantalla grande: figura y nombre */}
-                      {delDia.length > 0 && (
-                        <span className="flex flex-wrap justify-center text-[17px] leading-5 sm:hidden">
-                          {delDia
-                            .slice(0, delDia.length > 3 ? 2 : 3)
-                            .map((e) => (
-                              <span key={e.id}>
-                                {CATEGORIAS[e.categoria].icono}
-                              </span>
-                            ))}
-                          {delDia.length > 3 && (
-                            <span className="font-titulo text-xs leading-5 font-bold opacity-70">
-                              +{delDia.length - 2}
-                            </span>
-                          )}
-                        </span>
-                      )}
-                      {delDia.slice(0, 3).map((e) => (
-                        <span
-                          key={e.id}
-                          className={`hidden truncate px-1 text-left text-[11px] leading-4 text-white sm:block ${CATEGORIAS[e.categoria].color}`}
-                        >
-                          {CATEGORIAS[e.categoria].icono} {e.titulo}
-                        </span>
-                      ))}
-                      {delDia.length > 3 && (
-                        <span className="hidden text-left text-[10px] opacity-60 sm:block">
-                          +{delDia.length - 3} más
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+                        className="h-[7px] w-[7px] rounded-full"
+                        style={{ background: AZUL }}
+                      />
+                    )}
+                  </span>
+                  {festivo && (
+                    <span className="hidden max-w-full truncate px-1 text-[10px] text-green-200 sm:block">
+                      {festivo}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Convenciones */}
+          <div className="mt-4 flex items-center justify-between gap-2 border-y border-white/10 py-3 text-[13px] text-slate-200">
+            <span className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-festivo" /> Festivo
+            </span>
+            <span className="h-4 w-px bg-white/15" />
+            <span className="flex items-center gap-1.5">
+              <span
+                className="h-2.5 w-2.5 rounded-full"
+                style={{ background: AZUL }}
+              />{" "}
+              Compromiso
+            </span>
+            <span className="h-4 w-px bg-white/15" />
+            <span className="flex items-center gap-1.5">
+              <BanderaCuadros className="h-3.5 w-4" /> Carrera
+            </span>
+            <span className="h-4 w-px bg-white/15" />
+            <span className="flex items-center gap-1.5">
+              <Heart size={12} fill={COBRE} color={COBRE} /> Pareja
+            </span>
           </div>
         </section>
 
         {/* ---------- Próximos / Festivos ---------- */}
         <aside className="min-w-0 space-y-4">
           <Cuenta soloSiFalta />
-          <div className="pestanas" role="tablist">
-            {(
-              [
-                ["proximos", "Próximos"],
-                ["festivos", `Festivos ${anio}`],
-              ] as const
-            ).map(([p, texto]) => (
-              <button
-                key={p}
-                role="tab"
-                aria-selected={pestana === p}
-                onClick={() => setPestana(p)}
-                className="pestana"
-              >
-                {texto}
-              </button>
-            ))}
+
+          <div className="flex items-center">
+            <h2 className="flex-1 text-[1.35rem] font-medium">
+              {verFestivos ? `Festivos ${anio}` : "Próximos eventos"}
+            </h2>
+            <button
+              className="flex items-center gap-1.5 text-[15px] text-neon"
+              onClick={() => setVerFestivos(!verFestivos)}
+            >
+              <CalendarDays size={20} strokeWidth={1.6} />
+              {verFestivos ? "Próximos" : "Festivos"}
+              <ChevronRight size={18} />
+            </button>
           </div>
 
-          {pestana === "proximos" && (
+          {verFestivos ? (
+            <ul className="space-y-2">
+              {festivosDelAnio(anio).map((f) => (
+                <li key={f.fecha} className={f.fecha < hoy ? "opacity-40" : ""}>
+                  <Fila
+                    fecha={f.fecha}
+                    titulo={f.nombre}
+                    festivo
+                    onClick={() => irA(f.fecha)}
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : (
             <Proximos
               hoy={hoy}
               eventos={eventos}
               onElegir={irA}
               onNuevo={() => setEditando(hoy)}
             />
-          )}
-
-          {pestana === "festivos" && (
-            <section className="tarjeta">
-              <ul className="divide-y divide-white/10">
-                {festivosDelAnio(anio).map((f) => (
-                  <li key={f.fecha}>
-                    <button
-                      onClick={() => irA(f.fecha)}
-                      className={`flex w-full items-center gap-3 py-2.5 text-left transition hover:text-neon ${
-                        f.fecha < hoy ? "opacity-40" : ""
-                      }`}
-                    >
-                      <span className="w-12 shrink-0 text-center">
-                        <span className="block font-titulo text-2xl leading-6 font-bold text-festivo">
-                          {Number(f.fecha.slice(8))}
-                        </span>
-                        <span className="font-titulo text-xs font-semibold text-slate-400 uppercase">
-                          {mesCorto(f.fecha)}
-                        </span>
-                      </span>
-                      <span>
-                        <span className="block font-semibold">{f.nombre}</span>
-                        <span className="block text-xs text-slate-400 first-letter:uppercase">
-                          {fechaLarga(f.fecha).split(" ")[0]}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
           )}
 
           <Opciones />
@@ -305,10 +314,10 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
       {/* Botón flotante para agregar */}
       <button
         onClick={() => setEditando(seleccion)}
-        className="corte fixed right-4 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-20 grid h-14 w-14 place-items-center bg-neon text-black shadow-xl transition [--c:12px] active:scale-95 lg:hidden"
+        className="fixed right-5 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-20 grid h-14 w-14 place-items-center rounded-full bg-neon text-[#1d130c] shadow-lg shadow-black/50 transition active:scale-95 lg:hidden"
         aria-label="Agregar evento"
       >
-        <Plus size={30} strokeWidth={2.75} />
+        <Plus size={28} strokeWidth={2.2} />
       </button>
 
       {diaAbierto && (
@@ -337,6 +346,160 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
   );
 }
 
+/** Renglón tipo tarjeta: fecha a la izquierda, raya de color, figura, nombre y detalle. */
+function Fila(props: {
+  fecha: ClaveFecha;
+  titulo: string;
+  detalle?: string;
+  evento?: Evento;
+  festivo?: boolean;
+  onClick: () => void;
+}) {
+  const { evento: e } = props;
+  const carrera = e?.categoria === "carros";
+  return (
+    <button
+      onClick={props.onClick}
+      className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition hover:brightness-110 ${
+        props.festivo
+          ? "border-[#2c6e3d] bg-[#16371f]"
+          : "border-white/[0.07] bg-panel"
+      }`}
+    >
+      <span className="w-12 shrink-0 leading-tight">
+        <span className="block text-sm text-slate-300">
+          {diaCorto(props.fecha)}
+        </span>
+        <span className="block font-semibold whitespace-nowrap">
+          {Number(props.fecha.slice(8))} {mesCorto(props.fecha)}
+        </span>
+      </span>
+      <span
+        className="h-10 w-[2px] shrink-0 rounded-full"
+        style={{
+          background: props.festivo
+            ? VERDE
+            : e
+              ? colorEvento(e.categoria)
+              : AZUL,
+        }}
+      />
+      {e && (
+        <span className="grid w-7 shrink-0 place-items-center text-slate-200">
+          <IconoEvento categoria={e.categoria} />
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[17px] font-medium">
+          {props.titulo}
+        </span>
+        {props.detalle && (
+          <span className="block truncate text-[13px] text-slate-400">
+            {props.detalle}
+          </span>
+        )}
+      </span>
+      {carrera && (
+        <span className="shrink-0 rounded-lg bg-[#1e3a52] px-2 py-1 text-[11px] font-semibold tracking-wider text-sky-200 uppercase">
+          Carrera
+        </span>
+      )}
+    </button>
+  );
+}
+
+/** Lo que viene (eventos y festivos). Muestra unos pocos y se despliega hacia abajo. */
+function Proximos(props: {
+  hoy: ClaveFecha;
+  eventos: Evento[];
+  onElegir: (fecha: ClaveFecha) => void;
+  onNuevo: () => void;
+}) {
+  const [todos, setTodos] = useState(false);
+  const anio = Number(props.hoy.slice(0, 4));
+  const deEventos = proximasFechas(props.eventos, props.hoy, 20).map((p) => ({
+    ...p,
+    festivo: undefined,
+  }));
+  const deFestivos = [...festivosDelAnio(anio), ...festivosDelAnio(anio + 1)]
+    .filter((f) => f.fecha >= props.hoy)
+    .slice(0, 4)
+    .map((f) => ({ evento: undefined, fecha: f.fecha, festivo: f.nombre }));
+  const lista = [...deEventos, ...deFestivos]
+    .sort((a, b) => a.fecha.localeCompare(b.fecha))
+    .slice(0, 20);
+  const visibles = todos ? lista : lista.slice(0, 4);
+
+  if (deEventos.length === 0 && lista.length === 0) {
+    return (
+      <section className="tarjeta space-y-3 py-6 text-center text-slate-400">
+        <p>No tienes eventos próximos.</p>
+        <button className="boton-principal" onClick={props.onNuevo}>
+          + Agregar el primero
+        </button>
+      </section>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      <ul className="space-y-2">
+        {visibles.map(({ evento: e, fecha, festivo }) => {
+          if (!e) {
+            return (
+              <li key={`f-${fecha}`}>
+                <Fila
+                  fecha={fecha}
+                  titulo={festivo!}
+                  festivo
+                  onClick={() => props.onElegir(fecha)}
+                />
+              </li>
+            );
+          }
+          const faltan = diasEntre(props.hoy, fecha);
+          const cuando =
+            faltan <= 0 ? "Hoy" : faltan === 1 ? "Mañana" : `En ${faltan} días`;
+          const detalle = [
+            e.notas || cuando,
+            e.repetir === "mes"
+              ? "cada mes"
+              : e.repetir === "anio"
+                ? "cada año"
+                : "",
+            !e.repetir && e.fin !== e.inicio
+              ? `hasta el ${Number(e.fin.slice(8))} ${mesCorto(e.fin)}`
+              : "",
+            e.hora,
+          ]
+            .filter(Boolean)
+            .join(" · ");
+          return (
+            <li key={`${e.id}-${fecha}`}>
+              <Fila
+                fecha={fecha}
+                titulo={e.titulo}
+                detalle={detalle}
+                evento={e}
+                onClick={() => props.onElegir(fecha)}
+              />
+            </li>
+          );
+        })}
+      </ul>
+      {lista.length > 4 && (
+        <button
+          className="flex w-full items-center justify-center gap-1 py-2 text-sm text-slate-300"
+          onClick={() => setTodos(!todos)}
+        >
+          {todos ? "Ver menos" : `Ver todos (${lista.length})`}
+          <ChevronDown size={16} className={todos ? "rotate-180" : ""} />
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** Ventana que se abre encima del calendario al tocar un día. */
 function PanelDia(props: {
   fecha: ClaveFecha;
@@ -359,32 +522,33 @@ function PanelDia(props: {
     >
       <section
         onClick={(ev) => ev.stopPropagation()}
-        className="tarjeta max-h-[85dvh] w-full max-w-md space-y-4 overflow-y-auto pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        className="tarjeta max-h-[85dvh] w-full max-w-md space-y-4 overflow-y-auto rounded-b-none pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-b-[1.25rem]"
       >
         <div className="flex items-start gap-3 pt-1">
-          <span className="mt-2 h-5 w-3 shrink-0 -skew-x-[25deg] bg-neon" />
-          <h3 className="titulo min-w-0 flex-1 text-[1.9rem] leading-none">
+          <h3 className="min-w-0 flex-1 font-serif text-[2rem] leading-none font-semibold first-letter:uppercase">
             {texto}
           </h3>
           <button
             onClick={props.onNuevo}
-            className="grid h-11 w-11 shrink-0 place-items-center border-2 border-neon text-neon transition hover:bg-neon hover:text-black"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-neon text-[#1d130c] transition hover:brightness-110"
             aria-label="Agregar evento"
           >
-            <Plus size={26} strokeWidth={2.5} />
+            <Plus size={22} strokeWidth={2.2} />
           </button>
           <button
             onClick={props.onCerrar}
             className="boton-icono shrink-0"
             aria-label="Cerrar"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
+        <span className="block h-[3px] w-12 rounded-full bg-neon" />
 
         {props.festivo && (
-          <p className="corte flex items-center gap-2 bg-festivo/15 px-3 py-2 font-semibold text-festivo [--c:8px]">
-            <Bandera /> Festivo · {props.festivo}
+          <p className="flex items-center gap-2 rounded-xl border border-[#2c6e3d] bg-[#16371f] px-3 py-2 font-medium text-green-100">
+            <span className="h-2.5 w-2.5 rounded-full bg-festivo" /> Festivo en
+            Colombia · {props.festivo}
           </p>
         )}
 
@@ -393,22 +557,29 @@ function PanelDia(props: {
             No hay eventos este día.
           </p>
         ) : (
-          <ul className="relative space-y-3 pl-9">
-            {/* Línea de tiempo */}
-            {props.eventos.length > 1 && (
-              <span
-                className="absolute top-8 bottom-8 left-[13px] w-[3px] bg-neon"
-                aria-hidden
-              />
-            )}
+          <ul className="space-y-2">
             {props.eventos.map((e) => (
-              <li key={e.id} className="relative">
-                <span
-                  className="absolute top-1/2 h-[18px] w-[18px] -translate-y-1/2 rounded-full border-[3px] border-neon bg-fondo"
-                  style={{ left: "-31px" }}
-                  aria-hidden
+              <li key={e.id}>
+                <Fila
+                  fecha={props.fecha}
+                  titulo={e.titulo}
+                  detalle={[
+                    e.hora,
+                    e.notas,
+                    e.repetir === "mes"
+                      ? "cada mes"
+                      : e.repetir === "anio"
+                        ? "cada año"
+                        : "",
+                    !e.repetir && e.fin !== e.inicio
+                      ? `${fechaLarga(e.inicio)} → ${fechaLarga(e.fin)}`
+                      : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  evento={e}
+                  onClick={() => props.onEditar(e)}
                 />
-                <TarjetaEvento evento={e} onClick={() => props.onEditar(e)} />
               </li>
             ))}
           </ul>
@@ -416,7 +587,7 @@ function PanelDia(props: {
 
         {props.pendientes.length > 0 && (
           <div>
-            <p className="mb-1 font-titulo text-sm font-semibold tracking-wider text-slate-400 uppercase">
+            <p className="mb-1 text-xs tracking-[0.2em] text-slate-400 uppercase">
               Pendientes
             </p>
             <ul className="space-y-1.5">
@@ -444,124 +615,5 @@ function PanelDia(props: {
         )}
       </section>
     </div>
-  );
-}
-
-/** Lista compacta (igual que la de festivos) con lo que viene. */
-function Proximos(props: {
-  hoy: ClaveFecha;
-  eventos: Evento[];
-  onElegir: (fecha: ClaveFecha) => void;
-  onNuevo: () => void;
-}) {
-  const proximos = proximasFechas(props.eventos, props.hoy, 15);
-  if (proximos.length === 0) {
-    return (
-      <section className="tarjeta space-y-3 py-6 text-center text-slate-400">
-        <p>No tienes eventos próximos.</p>
-        <button className="boton-principal" onClick={props.onNuevo}>
-          + Agregar el primero
-        </button>
-      </section>
-    );
-  }
-  return (
-    <section className="tarjeta">
-      <ul className="divide-y divide-white/10">
-        {proximos.map(({ evento: e, fecha }) => {
-          const faltan = diasEntre(props.hoy, fecha);
-          const cuando =
-            faltan <= 0 ? "Hoy" : faltan === 1 ? "Mañana" : `En ${faltan} días`;
-          const extra = [
-            e.repetir === "mes"
-              ? "cada mes"
-              : e.repetir === "anio"
-                ? "cada año"
-                : "",
-            !e.repetir && e.fin !== e.inicio
-              ? `hasta el ${Number(e.fin.slice(8))} ${mesCorto(e.fin)}`
-              : "",
-            e.hora,
-          ].filter(Boolean);
-          return (
-            <li key={e.id}>
-              <button
-                onClick={() => props.onElegir(fecha)}
-                className="flex w-full items-center gap-3 py-2.5 text-left transition hover:text-neon"
-              >
-                <span className="w-12 shrink-0 text-center">
-                  <span className="block font-titulo text-2xl leading-6 font-bold text-neon">
-                    {Number(fecha.slice(8))}
-                  </span>
-                  <span className="font-titulo text-xs font-semibold text-slate-400 uppercase">
-                    {mesCorto(fecha)}
-                  </span>
-                </span>
-                <span className="text-2xl">
-                  {CATEGORIAS[e.categoria].icono}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold">
-                    {e.titulo}
-                  </span>
-                  <span className="block truncate text-xs text-slate-400">
-                    <span className="font-semibold text-neon">{cuando}</span>
-                    {extra.length > 0 && ` · ${extra.join(" · ")}`}
-                  </span>
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
-function TarjetaEvento(props: {
-  evento: Evento;
-  fecha?: ClaveFecha;
-  onClick: () => void;
-  conFecha?: boolean;
-}) {
-  const { evento: e, onClick, conFecha } = props;
-  const cat = CATEGORIAS[e.categoria];
-  const varios = !e.repetir && e.fin !== e.inicio;
-  const detalle = [
-    conFecha || varios
-      ? varios
-        ? `${fechaLarga(e.inicio)} → ${fechaLarga(e.fin)}`
-        : fechaLarga(props.fecha ?? e.inicio)
-      : "",
-    e.hora,
-    e.repetir === "mes" ? "cada mes" : e.repetir === "anio" ? "cada año" : "",
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  return (
-    <button
-      onClick={onClick}
-      className="corte flex w-full items-center border border-white/10 bg-[linear-gradient(90deg,#14111d_35%,rgb(139_44_245/0.55))] text-left transition [--c:14px] hover:brightness-125"
-    >
-      <span className="grid h-16 w-16 shrink-0 place-items-center text-3xl">
-        {cat.icono}
-      </span>
-      <span className="h-9 w-px shrink-0 bg-white/25" />
-      <span className="min-w-0 flex-1 px-4 py-2">
-        <span className="block truncate text-lg leading-6 font-semibold">
-          {e.titulo}
-        </span>
-        {detalle && (
-          <span className="block text-sm text-slate-300 first-letter:uppercase">
-            {detalle}
-          </span>
-        )}
-        {e.notas && (
-          <span className="mt-0.5 block truncate text-xs text-slate-400">
-            {e.notas}
-          </span>
-        )}
-      </span>
-    </button>
   );
 }

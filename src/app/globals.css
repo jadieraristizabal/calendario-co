@@ -1,103 +1,81 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-barlow);
-  --font-titulo: var(--font-barlow-condensed);
-  --color-neon: #c6ff1a;
-  --color-morado: #8b2cf5;
-  --color-fondo: #07060c;
-  --color-festivo: #22d3ee; /* domingos y festivos */
+  --font-sans: var(--font-inter);
+  --font-titulo: var(--font-inter);
+  --font-serif: var(--font-cormorant);
+  --color-neon: #e3956a; /* acento cobre (antes verde neón; se deja el nombre para no tocar todo) */
+  --color-morado: #4a9eff; /* azul de "compromiso" */
+  --color-fondo: #121212;
+  --color-panel: #1b1b1d;
+  --color-festivo: #34c759; /* verde de los festivos */
+  --color-festivo-fondo: #1d5a2e;
 }
 
 :root {
   color-scheme: dark;
-  /* Esquina cortada en diagonal (arriba-izquierda y abajo-derecha) */
-  --corte: polygon(
-    var(--c, 16px) 0,
-    100% 0,
-    100% calc(100% - var(--c, 16px)),
-    calc(100% - var(--c, 16px)) 100%,
-    0 100%,
-    0 var(--c, 16px)
-  );
-  /* Paralelogramo (botones inclinados) */
-  --inclinado: polygon(var(--i, 14px) 0, 100% 0, calc(100% - var(--i, 14px)) 100%, 0 100%);
 }
 
 body {
   background: var(--color-fondo);
-  color: #f1f0f5;
+  color: #ededed;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Brillos morados de fondo */
+/* Luz muy suave arriba */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(55% 35% at 100% 8%, rgb(139 44 245 / 0.32), transparent 70%),
-    radial-gradient(45% 30% at 0% 55%, rgb(139 44 245 / 0.16), transparent 70%),
-    radial-gradient(60% 30% at 100% 100%, rgb(139 44 245 / 0.22), transparent 70%),
-    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.015) 0 2px, transparent 2px 14px);
+  background: radial-gradient(80% 40% at 50% 0%, rgb(255 255 255 / 0.05), transparent 70%);
 }
 
 @layer components {
   .titulo {
-    @apply font-titulo font-extrabold tracking-tight uppercase;
+    @apply font-serif font-semibold tracking-normal;
   }
+  /* Antes eran esquinas cortadas y botones inclinados; ahora redondeados */
   .corte {
-    clip-path: var(--corte);
+    border-radius: 0.75rem;
   }
   .inclinado {
-    clip-path: var(--inclinado);
+    border-radius: 9999px;
   }
 
-  /* Panel con borde degradado morado y esquinas cortadas */
   .tarjeta {
-    --c: 18px;
-    clip-path: var(--corte);
-    padding: 1rem 1.1rem;
-    border: 1px solid transparent;
-    background:
-      linear-gradient(165deg, #0e0c16 0%, #09080e 55%, #150b26 100%) padding-box,
-      linear-gradient(135deg, rgb(168 85 247 / 0.75), rgb(255 255 255 / 0.1) 35%, rgb(255 255 255 / 0.06) 65%, rgb(139 44 245 / 0.7))
-        border-box;
+    @apply rounded-[1.25rem] border border-white/[0.07] bg-panel px-4 py-4;
   }
 
   .campo {
-    --c: 8px;
-    clip-path: var(--corte);
-    @apply w-full border border-white/15 bg-black/60 px-3 py-2.5 text-base text-white outline-none placeholder:text-slate-500 focus:border-neon;
+    @apply w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-base text-white outline-none placeholder:text-slate-500 focus:border-neon/70;
   }
 
   .boton-principal {
-    --c: 10px;
-    clip-path: var(--corte);
-    @apply bg-neon px-4 py-2.5 font-titulo text-lg font-bold tracking-wide text-black uppercase transition hover:brightness-110 active:scale-[0.98] disabled:opacity-40;
+    @apply rounded-xl bg-neon px-4 py-2.5 text-base font-semibold tracking-wide text-[#1d130c] transition hover:brightness-110 active:scale-[0.98] disabled:opacity-40;
   }
   .boton-suave {
-    --c: 8px;
-    clip-path: var(--corte);
-    @apply border border-white/10 bg-white/5 px-3 py-2 font-titulo text-base font-semibold tracking-wide uppercase transition hover:bg-white/10;
+    @apply rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-[15px] font-medium transition hover:bg-white/10;
   }
   .boton-icono {
-    --c: 8px;
-    clip-path: var(--corte);
-    @apply grid h-10 w-10 place-items-center border border-white/15 bg-black/40 transition hover:border-neon hover:text-neon;
+    @apply grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.04] transition hover:border-neon hover:text-neon;
   }
 
-  /* Pestañas inclinadas: la activa en verde neón */
+  /* Pestañas tipo selector */
   .pestanas {
-    @apply flex gap-1.5;
+    @apply flex gap-1 rounded-2xl border border-white/[0.07] bg-panel p-1;
   }
   .pestana {
-    clip-path: var(--inclinado);
-    @apply flex-1 bg-white/[0.06] px-4 py-2.5 font-titulo text-lg font-semibold text-slate-200 transition hover:text-white;
+    @apply flex-1 rounded-xl px-3 py-2 text-[15px] font-medium text-slate-400 transition hover:text-white;
   }
   .pestana[aria-selected="true"] {
-    @apply bg-neon font-bold text-black;
+    @apply bg-white/[0.08] text-neon;
   }
+}
+
+/* Números normales (no "estilo antiguo") en la letra con serifa */
+.font-serif,
+.titulo {
+  font-variant-numeric: lining-nums;
 }

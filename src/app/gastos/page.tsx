@@ -96,17 +96,17 @@ function Gastos({ hoy }: { hoy: ClaveFecha }) {
                 onClick={() => setFiltro(activo ? null : g.nombre)}
                 className={`corte flex items-center gap-3 border p-3 text-left transition [--c:12px] ${
                   activo
-                    ? "border-neon bg-neon text-black"
-                    : "border-white/10 bg-[linear-gradient(135deg,#14111d_45%,rgb(139_44_245/0.4))] hover:border-neon/60"
+                    ? "border-neon/70 bg-neon/10"
+                    : "border-white/[0.07] bg-panel hover:border-white/20"
                 }`}
               >
                 <span className="text-3xl">{iconoGrupo(g.nombre)}</span>
                 <span className="min-w-0">
                   <span className="titulo block truncate text-xl leading-6">{g.nombre}</span>
-                  <span className={`block font-titulo text-lg leading-5 font-bold ${activo ? "" : "text-neon"}`}>
+                  <span className={`block font-titulo text-lg leading-5 font-bold text-neon`}>
                     {pesos(g.total)}
                   </span>
-                  <span className={`block text-xs ${activo ? "text-black/70" : "text-slate-400"}`}>
+                  <span className={`block text-xs text-slate-400`}>
                     {g.cantidad === 0 ? "Sin gastos" : `${g.cantidad} ${g.cantidad === 1 ? "gasto" : "gastos"}`}
                   </span>
                 </span>

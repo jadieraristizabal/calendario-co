@@ -88,7 +88,7 @@ export function PanelFirma(props: {
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-sm sm:items-center sm:p-4">
       <div className="tarjeta w-full max-w-md space-y-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <div className="flex items-center gap-3">
-          <span className="h-5 w-3 -skew-x-[25deg] bg-neon" />
+          <span className="h-5 w-[3px] rounded-full bg-neon" />
           <h2 className="titulo flex-1 text-3xl">Firma</h2>
           <button type="button" className="boton-icono" onClick={props.onCancelar} aria-label="Cancelar">
             <X size={20} />

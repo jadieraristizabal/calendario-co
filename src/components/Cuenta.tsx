@@ -63,7 +63,7 @@ export function Cuenta({ soloSiFalta }: { soloSiFalta?: boolean }) {
       <div className="flex items-start gap-3">
         <CloudOff size={22} className="mt-0.5 shrink-0 text-neon" />
         <div>
-          <p className="font-titulo text-lg font-bold uppercase">Guarda todo en la nube</p>
+          <p className="text-lg font-medium">Guarda todo en la nube</p>
           <p className="text-sm text-slate-400">
             Así no se pierde nada y lo ves igual en Safari, en el ícono o en otro celular.
           </p>

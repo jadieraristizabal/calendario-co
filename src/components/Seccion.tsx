@@ -2,6 +2,7 @@
 
 import type { ClaveFecha } from "@/lib/fechas";
 import { useHoy } from "@/lib/hoy";
+import { Logo } from "./Logo";
 
 /** Encabezado y contenedor común de cada sección. Espera a conocer la fecha de hoy (en el navegador). */
 export function Seccion(props: {
@@ -12,10 +13,12 @@ export function Seccion(props: {
   const hoy = useHoy();
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 space-y-4 px-3 pt-5 pb-32 sm:px-6">
-      <div className="flex items-center gap-3">
-        <span className="h-8 w-3.5 -skew-x-[25deg] bg-neon" />
-        <h1 className="titulo flex-1 text-5xl leading-none">{props.titulo}</h1>
-        <span className="text-neon">{props.icono}</span>
+      <div className="border-b border-white/10 pb-3">
+        <Logo className="h-3 w-11" />
+        <div className="mt-2 flex items-center gap-3">
+          <h1 className="titulo flex-1 text-[2.6rem] leading-none">{props.titulo}</h1>
+          <span className="text-neon [&_svg]:h-7 [&_svg]:w-7 [&_svg]:stroke-[1.6]">{props.icono}</span>
+        </div>
       </div>
       {hoy && props.children(hoy)}
     </main>

@@ -14,20 +14,21 @@ const SECCIONES = [
 export function Navegacion() {
   const ruta = usePathname().replace(/\/$/, "") || "/";
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <div className="tarjeta mx-auto grid max-w-lg grid-cols-4 gap-1 p-1.5! shadow-2xl shadow-black">
+    <nav className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))]">
+      <div className="mx-auto grid max-w-lg grid-cols-4 rounded-[1.6rem] border border-white/[0.08] bg-[#1b1b1d]/95 px-1 py-2 shadow-2xl shadow-black backdrop-blur">
         {SECCIONES.map(({ href, Icono, texto }) => {
           const activa = ruta === href;
           return (
             <Link
               key={href}
               href={href}
-              className={`inclinado flex flex-col items-center gap-0.5 py-2 font-titulo text-[15px] font-semibold transition [--i:12px] ${
-                activa ? "bg-neon text-black" : "text-slate-200 hover:text-neon"
+              className={`flex flex-col items-center gap-1 pt-1 text-[13px] transition ${
+                activa ? "text-neon" : "text-slate-300 hover:text-white"
               }`}
             >
-              <Icono size={24} strokeWidth={activa ? 2.5 : 2} />
+              <Icono size={24} strokeWidth={1.6} />
               {texto}
+              <span className={`h-[2.5px] w-9 rounded-full ${activa ? "bg-neon" : "bg-transparent"}`} />
             </Link>
           );
         })}
