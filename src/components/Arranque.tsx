@@ -31,10 +31,10 @@ const FECHAS_PAREJA: Evento[] = [
 ];
 
 // Las 7 carreras de 2026 (CNA, Autódromo de Tocancipá, y Bucaramanga) con lo invertido antes de cada una.
-type Carrera = { nombre: string; inicio: ClaveFecha; fin?: ClaveFecha; lugar: string; gastos: [ClaveFecha, number, string][] };
+type Carrera = { nombre: string; titulo?: string; inicio: ClaveFecha; fin?: ClaveFecha; lugar: string; gastos: [ClaveFecha, number, string][] };
 const CARRERAS_2026: Carrera[] = [
   { nombre: "Los 100 Minutos", inicio: "2026-03-14", lugar: "CNA · Tocancipá", gastos: [["2026-03-12", 15_000_000, "Compra"], ["2026-03-27", 15_000_000, "Desarrollo"]] },
-  { nombre: "Bucaramanga", inicio: "2026-04-24", lugar: "Bucaramanga", gastos: [["2026-04-14", 10_000_000, "Desarrollo"], ["2026-04-24", 15_000_000, "Inversión"]] },
+  { nombre: "Bucaramanga", titulo: "Carrera Bucaramanga", inicio: "2026-04-24", lugar: "Bucaramanga", gastos: [["2026-04-14", 10_000_000, "Desarrollo"], ["2026-04-24", 15_000_000, "Inversión"]] },
   { nombre: "Las 60 Vueltas", inicio: "2026-05-09", lugar: "CNA · Tocancipá", gastos: [["2026-05-04", 4_000_000, "Inversión"], ["2026-05-20", 30_000_000, "Inversión"]] },
   { nombre: "Las 3 Horas de Bogotá", inicio: "2026-07-11", lugar: "CNA · Tocancipá", gastos: [["2026-06-26", 15_000_000, "Inversión"], ["2026-07-10", 5_000_000, "Inversión"]] },
   { nombre: "Reto Triple Tortugas", inicio: "2026-09-05", lugar: "CNA · Tocancipá", gastos: [["2026-08-18", 31_000_000, "Inversión"]] },
@@ -58,6 +58,7 @@ export function Arranque() {
     const t = setTimeout(() => {
       sembrarFechasPareja();
       corregirCarreras2026();
+      renombrar("Carrera 2 · Bucaramanga", "Carrera Bucaramanga");
       crearRecordatorios(hoy);
     }, 4000);
     return () => clearTimeout(t);
@@ -88,7 +89,7 @@ function corregirCarreras2026() {
   CARRERAS_2026.forEach((c, i) => {
     const n = i + 1;
     const id = `carrera26-${n}`;
-    const titulo = `Carrera ${n} · ${c.nombre}`;
+    const titulo = c.titulo ?? `Carrera ${n} · ${c.nombre}`;
     if (!idsEventos.has(id))
       eventos.guardar({ id, titulo, categoria: "carros", inicio: c.inicio, fin: c.fin ?? c.inicio, hora: "", notas: c.lugar });
     c.gastos.forEach(([fecha, valor, concepto], j) => {
@@ -99,6 +100,13 @@ function corregirCarreras2026() {
       gastos.guardar({ id: `${id}-gastos`, actividad: "Carro", concepto: `${titulo} · Gastos`, valor: GASTOS_POR_CARRERA, fecha: c.inicio });
   });
   localStorage.setItem(marca, "1");
+}
+
+/** Cambia un nombre en eventos y gastos (si todavía tiene el nombre viejo). */
+function renombrar(viejo: string, nuevo: string) {
+  for (const e of eventos.leer()) if (e.titulo === viejo) eventos.guardar({ ...e, titulo: nuevo });
+  for (const g of gastos.leer())
+    if (g.concepto.startsWith(`${viejo} · `)) gastos.guardar({ ...g, concepto: nuevo + g.concepto.slice(viejo.length) });
 }
 
 /** La víspera de una fecha ❤️ aparece en Pendientes "comprar un detalle". */
