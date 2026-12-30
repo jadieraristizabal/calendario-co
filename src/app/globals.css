@@ -16,6 +16,11 @@
   color-scheme: dark;
 }
 
+/* Todo un poco más pequeño */
+html {
+  font-size: 15px;
+}
+
 body {
   background: var(--color-fondo);
   color: #ededed;
@@ -49,7 +54,7 @@ body::before {
   }
 
   .campo {
-    @apply w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-base text-white outline-none placeholder:text-slate-500 focus:border-neon/70;
+    @apply w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-[16px] text-white outline-none placeholder:text-slate-500 focus:border-neon/70;
   }
 
   .boton-principal {

@@ -69,7 +69,7 @@ function IconoEvento({
   const props = { size, strokeWidth: 1.6 };
   switch (categoria) {
     case "carros":
-      return <BanderaCuadros className="h-5 w-6" />;
+      return <BanderaCuadros className="h-4 w-5" />;
     case "futbol":
       return <Trophy {...props} />;
     case "viaje":
@@ -95,6 +95,7 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
   const [seleccion, setSeleccion] = useState<ClaveFecha>(hoy);
   const [editando, setEditando] = useState<Evento | ClaveFecha | null>(null);
   const [verFestivos, setVerFestivos] = useState(false);
+  const [listaAbierta, setListaAbierta] = useState(false);
   const [diaAbierto, setDiaAbierto] = useState<ClaveFecha | null>(null);
 
   // Solo las semanas que tienen días de este mes
@@ -131,10 +132,10 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
       {/* ---------- Encabezado ---------- */}
       <header className="relative mb-5 overflow-hidden border-b border-white/10 pb-4">
         <Logo />
-        <h1 className="mt-2 text-[2rem] leading-tight font-light tracking-wide">
+        <h1 className="mt-2 text-[1.6rem] leading-tight font-light tracking-wide">
           Mi Calendario
         </h1>
-        <p className="mt-1 text-[11px] tracking-[0.32em] text-slate-300 uppercase">
+        <p className="mt-1 text-[10px] tracking-[0.3em] text-slate-300 uppercase">
           Negocio · Personal · Competencia
         </p>
         {/* Franjas diagonales en la esquina */}
@@ -159,7 +160,7 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
               <ChevronLeft size={26} strokeWidth={1.6} />
             </button>
             <div className="flex-1 text-center">
-              <h2 className="font-serif text-[2.4rem] leading-none font-semibold capitalize">
+              <h2 className="font-serif text-[1.9rem] leading-none font-semibold capitalize">
                 {MESES[mes]} {anio}
               </h2>
               <span className="mx-auto mt-2 block h-[3px] w-14 rounded-full bg-neon" />
@@ -209,16 +210,16 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
                     setDiaAbierto(clave);
                   }}
                   title={festivo}
-                  className={`mx-auto flex h-[3.6rem] w-full max-w-[3.4rem] flex-col items-center justify-start rounded-xl pt-1.5 transition sm:h-20 sm:max-w-none ${
+                  className={`mx-auto flex h-[2.9rem] w-full max-w-[2.9rem] flex-col items-center justify-start rounded-xl pt-1 transition sm:h-20 sm:max-w-none ${
                     festivo ? "bg-festivo-fondo" : "hover:bg-white/5"
                   } ${esHoy ? "ring-[1.5px] ring-neon" : seleccion === clave ? "ring-1 ring-white/25" : ""}`}
                 >
                   <span
-                    className={`font-serif text-[1.55rem] leading-7 font-semibold ${festivo ? "text-white" : ""}`}
+                    className={`font-serif text-[1.2rem] leading-6 font-semibold ${festivo ? "text-white" : ""}`}
                   >
                     {d.getDate()}
                   </span>
-                  <span className="mt-0.5 flex h-3.5 items-center gap-1">
+                  <span className="flex h-3 items-center gap-1">
                     {festivo && (
                       <span className="h-[7px] w-[7px] rounded-full bg-festivo" />
                     )}
@@ -244,7 +245,7 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
           </div>
 
           {/* Convenciones */}
-          <div className="mt-4 flex items-center justify-between gap-2 border-y border-white/10 py-3 text-[13px] text-slate-200">
+          <div className="mt-3 flex items-center justify-between gap-2 border-y border-white/10 py-2.5 text-[11px] text-slate-200">
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-festivo" /> Festivo
             </span>
@@ -271,21 +272,33 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
         <aside className="min-w-0 space-y-4">
           <Cuenta soloSiFalta />
 
-          <div className="flex items-center">
-            <h2 className="flex-1 text-[1.35rem] font-medium">
-              {verFestivos ? `Festivos ${anio}` : "Próximos eventos"}
-            </h2>
+          <div className="flex items-center rounded-xl border border-white/[0.07] bg-panel px-3 py-2.5">
             <button
-              className="flex items-center gap-1.5 text-[15px] text-neon"
-              onClick={() => setVerFestivos(!verFestivos)}
+              className="flex flex-1 items-center gap-2 text-left"
+              onClick={() => setListaAbierta(!listaAbierta)}
+              aria-expanded={listaAbierta}
             >
-              <CalendarDays size={20} strokeWidth={1.6} />
+              <ChevronDown
+                size={18}
+                className={`text-neon transition ${listaAbierta ? "" : "-rotate-90"}`}
+              />
+              <span className="text-[1.05rem] font-medium">
+                {verFestivos ? `Festivos ${anio}` : "Próximos eventos"}
+              </span>
+            </button>
+            <button
+              className="flex items-center gap-1 text-[13px] text-neon"
+              onClick={() => {
+                setVerFestivos(!verFestivos);
+                setListaAbierta(true);
+              }}
+            >
+              <CalendarDays size={16} strokeWidth={1.6} />
               {verFestivos ? "Próximos" : "Festivos"}
-              <ChevronRight size={18} />
             </button>
           </div>
 
-          {verFestivos ? (
+          {!listaAbierta ? null : verFestivos ? (
             <ul className="space-y-2">
               {festivosDelAnio(anio).map((f) => (
                 <li key={f.fecha} className={f.fecha < hoy ? "opacity-40" : ""}>
@@ -314,10 +327,10 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
       {/* Botón flotante para agregar */}
       <button
         onClick={() => setEditando(seleccion)}
-        className="fixed right-5 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-20 grid h-14 w-14 place-items-center rounded-full bg-neon text-[#1d130c] shadow-lg shadow-black/50 transition active:scale-95 lg:hidden"
+        className="fixed right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 grid h-12 w-12 place-items-center rounded-full bg-neon text-[#1d130c] shadow-lg shadow-black/50 transition active:scale-95 lg:hidden"
         aria-label="Agregar evento"
       >
-        <Plus size={28} strokeWidth={2.2} />
+        <Plus size={24} strokeWidth={2.2} />
       </button>
 
       {diaAbierto && (
@@ -360,14 +373,14 @@ function Fila(props: {
   return (
     <button
       onClick={props.onClick}
-      className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition hover:brightness-110 ${
+      className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left transition hover:brightness-110 ${
         props.festivo
           ? "border-[#2c6e3d] bg-[#16371f]"
           : "border-white/[0.07] bg-panel"
       }`}
     >
-      <span className="w-12 shrink-0 leading-tight">
-        <span className="block text-sm text-slate-300">
+      <span className="w-11 shrink-0 text-[13px] leading-tight">
+        <span className="block text-[11px] text-slate-400">
           {diaCorto(props.fecha)}
         </span>
         <span className="block font-semibold whitespace-nowrap">
@@ -375,7 +388,7 @@ function Fila(props: {
         </span>
       </span>
       <span
-        className="h-10 w-[2px] shrink-0 rounded-full"
+        className="h-8 w-[2px] shrink-0 rounded-full"
         style={{
           background: props.festivo
             ? VERDE
@@ -385,22 +398,22 @@ function Fila(props: {
         }}
       />
       {e && (
-        <span className="grid w-7 shrink-0 place-items-center text-slate-200">
-          <IconoEvento categoria={e.categoria} />
+        <span className="grid w-6 shrink-0 place-items-center text-slate-200">
+          <IconoEvento categoria={e.categoria} size={18} />
         </span>
       )}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[17px] font-medium">
+        <span className="block truncate text-[15px] font-medium">
           {props.titulo}
         </span>
         {props.detalle && (
-          <span className="block truncate text-[13px] text-slate-400">
+          <span className="block truncate text-[12px] text-slate-400">
             {props.detalle}
           </span>
         )}
       </span>
       {carrera && (
-        <span className="shrink-0 rounded-lg bg-[#1e3a52] px-2 py-1 text-[11px] font-semibold tracking-wider text-sky-200 uppercase">
+        <span className="shrink-0 rounded-lg bg-[#1e3a52] px-1.5 py-0.5 text-[9px] font-semibold tracking-wider text-sky-200 uppercase">
           Carrera
         </span>
       )}
@@ -415,7 +428,6 @@ function Proximos(props: {
   onElegir: (fecha: ClaveFecha) => void;
   onNuevo: () => void;
 }) {
-  const [todos, setTodos] = useState(false);
   const anio = Number(props.hoy.slice(0, 4));
   const deEventos = proximasFechas(props.eventos, props.hoy, 20).map((p) => ({
     ...p,
@@ -428,7 +440,7 @@ function Proximos(props: {
   const lista = [...deEventos, ...deFestivos]
     .sort((a, b) => a.fecha.localeCompare(b.fecha))
     .slice(0, 20);
-  const visibles = todos ? lista : lista.slice(0, 4);
+  const visibles = lista;
 
   if (deEventos.length === 0 && lista.length === 0) {
     return (
@@ -487,15 +499,6 @@ function Proximos(props: {
           );
         })}
       </ul>
-      {lista.length > 4 && (
-        <button
-          className="flex w-full items-center justify-center gap-1 py-2 text-sm text-slate-300"
-          onClick={() => setTodos(!todos)}
-        >
-          {todos ? "Ver menos" : `Ver todos (${lista.length})`}
-          <ChevronDown size={16} className={todos ? "rotate-180" : ""} />
-        </button>
-      )}
     </div>
   );
 }
@@ -525,7 +528,7 @@ function PanelDia(props: {
         className="tarjeta max-h-[85dvh] w-full max-w-md space-y-4 overflow-y-auto rounded-b-none pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-b-[1.25rem]"
       >
         <div className="flex items-start gap-3 pt-1">
-          <h3 className="min-w-0 flex-1 font-serif text-[2rem] leading-none font-semibold first-letter:uppercase">
+          <h3 className="min-w-0 flex-1 font-serif text-[1.6rem] leading-none font-semibold first-letter:uppercase">
             {texto}
           </h3>
           <button
