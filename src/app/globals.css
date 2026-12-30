@@ -10,6 +10,8 @@
   --color-panel: #1b1b1d;
   --color-festivo: #34c759; /* verde de los festivos */
   --color-festivo-fondo: #1d5a2e;
+  --color-carrera: #ff453a; /* rojo de carreras */
+  --color-carrera-fondo: #5a1f1b;
 }
 
 :root {

@@ -85,7 +85,7 @@ function IconoEvento({
   }
 }
 const colorEvento = (c: Categoria) =>
-  c === "pareja" ? COBRE : c === "carros" ? "#9ca3af" : AZUL;
+  c === "pareja" ? COBRE : c === "carros" ? "#ff453a" : AZUL;
 
 function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
   const eventos = almacenEventos.useLista();
@@ -211,7 +211,7 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
                   }}
                   title={festivo}
                   className={`mx-auto flex h-[2.9rem] w-full max-w-[2.9rem] flex-col items-center justify-start rounded-xl pt-1 transition sm:h-20 sm:max-w-none ${
-                    festivo ? "bg-festivo-fondo" : "hover:bg-white/5"
+                    festivo ? "bg-festivo-fondo" : carrera ? "bg-carrera-fondo" : "hover:bg-white/5"
                   } ${esHoy ? "ring-[1.5px] ring-neon" : seleccion === clave ? "ring-1 ring-white/25" : ""}`}
                 >
                   <span
@@ -224,7 +224,7 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
                       <span className="h-[7px] w-[7px] rounded-full bg-festivo" />
                     )}
                     {carrera && (
-                      <BanderaCuadros className="h-3 w-3.5 text-slate-200" />
+                      <BanderaCuadros className="h-3.5 w-[1.15rem] text-white" />
                     )}
                     {pareja && <Heart size={11} fill={COBRE} color={COBRE} />}
                     {otros > 0 && (
@@ -259,7 +259,7 @@ function CalendarioCliente({ hoy }: { hoy: ClaveFecha }) {
             </span>
             <span className="h-4 w-px bg-white/15" />
             <span className="flex items-center gap-1.5">
-              <BanderaCuadros className="h-3.5 w-4" /> Carrera
+              <span className="flex h-4 w-5 items-center justify-center rounded bg-carrera-fondo"><BanderaCuadros className="h-3 w-3.5 text-white" /></span> Carrera
             </span>
             <span className="h-4 w-px bg-white/15" />
             <span className="flex items-center gap-1.5">
