@@ -6,21 +6,23 @@ import { diasEntre, fechaLarga, type ClaveFecha } from "@/lib/fechas";
 import { escribirPesos, leerPesos, pesos, prestamos, saldo, type Prestamo } from "@/lib/finanzas";
 import { Handshake } from "lucide-react";
 import { Negocios } from "@/components/Negocios";
+import { Ingresos } from "@/components/Ingresos";
 import { Seccion, Vacio } from "@/components/Seccion";
 
 export default function PaginaPlata() {
   return <Seccion titulo="Plata" icono={<Handshake size={34} />}>{(hoy) => <Plata hoy={hoy} />}</Seccion>;
 }
 
-/** Préstamos (plata que te deben devolver) y negocios (aportes que no se devuelven). */
+/** Préstamos (plata que te deben devolver), negocios (aportes que no se devuelven) e ingresos. */
 function Plata({ hoy }: { hoy: ClaveFecha }) {
   // La pestaña se recuerda en la dirección (#negocios) para volver directo
-  const [pestana, setPestana] = useState<"prestamos" | "negocios">(() =>
-    window.location.hash === "#negocios" ? "negocios" : "prestamos",
-  );
+  const [pestana, setPestana] = useState<"prestamos" | "negocios" | "ingresos">(() => {
+    const h = window.location.hash;
+    return h === "#negocios" ? "negocios" : h === "#ingresos" ? "ingresos" : "prestamos";
+  });
   function cambiar(p: typeof pestana) {
     setPestana(p);
-    history.replaceState(null, "", p === "negocios" ? "#negocios" : window.location.pathname);
+    history.replaceState(null, "", p === "prestamos" ? window.location.pathname : `#${p}`);
   }
   return (
     <>
@@ -29,6 +31,7 @@ function Plata({ hoy }: { hoy: ClaveFecha }) {
           [
             ["prestamos", "🤝 Préstamos"],
             ["negocios", "💼 Negocios"],
+            ["ingresos", "💰 Ingresos"],
           ] as const
         ).map(([p, texto]) => (
           <button key={p} role="tab" aria-selected={pestana === p} onClick={() => cambiar(p)} className="pestana">
@@ -36,7 +39,13 @@ function Plata({ hoy }: { hoy: ClaveFecha }) {
           </button>
         ))}
       </div>
-      {pestana === "prestamos" ? <Prestamos hoy={hoy} /> : <Negocios hoy={hoy} />}
+      {pestana === "prestamos" ? (
+        <Prestamos hoy={hoy} />
+      ) : pestana === "negocios" ? (
+        <Negocios hoy={hoy} />
+      ) : (
+        <Ingresos hoy={hoy} />
+      )}
     </>
   );
 }

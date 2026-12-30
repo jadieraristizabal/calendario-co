@@ -28,6 +28,18 @@ export type Gasto = {
 
 export const gastos = crearAlmacen<Gasto>("calendario-co:gastos");
 
+// ---------- Ingresos ----------
+
+export type Ingreso = {
+  id: string;
+  fuente: string; // ej. "Parqueadero", "Sueldo"
+  concepto: string; // opcional
+  valor: number;
+  fecha: ClaveFecha;
+};
+
+export const ingresos = crearAlmacen<Ingreso>("calendario-co:ingresos");
+
 // ---------- Préstamos ----------
 
 export type Abono = { fecha: ClaveFecha; valor: number };
