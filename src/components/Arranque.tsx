@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { aClave, deClave, fechaLarga, sumarDias, type ClaveFecha } from "@/lib/fechas";
 import { eventos, eventosDelDia, type Evento } from "@/lib/eventos";
-import { gastos, pendientes } from "@/lib/finanzas";
+import { gastos, pendientes, type Gasto } from "@/lib/finanzas";
 import { useHoy } from "@/lib/hoy";
 import { nube, useSesion } from "@/lib/sesion";
 
@@ -43,6 +43,13 @@ const CARRERAS_2026: Carrera[] = [
 ];
 const GASTOS_POR_CARRERA = 1_500_000;
 
+// Bicicletas compradas en 2026
+const BICIS_2026: Gasto[] = [
+  { id: "bici26-specialized-montana", actividad: "Bici", concepto: "Specialized Turbo de montaña", valor: 27_000_000, fecha: "2026-02-26" },
+  { id: "bici26-factor", actividad: "Bici", concepto: "Factor", valor: 54_000_000, fecha: "2026-05-25" },
+  { id: "bici26-specialized-turbo", actividad: "Bici", concepto: "Specialized Turbo", valor: 28_000_000, fecha: "2026-07-22" },
+];
+
 /** Tareas que corren al abrir la app: conectar la nube y crear recordatorios. */
 export function Arranque() {
   const hoy = useHoy();
@@ -58,6 +65,7 @@ export function Arranque() {
     const t = setTimeout(() => {
       sembrarFechasPareja();
       corregirCarreras2026();
+      sembrarGastos("calendario-co:bicis-2026", BICIS_2026);
       renombrar("Carrera 2 · Bucaramanga", "Carrera Bucaramanga");
       crearRecordatorios(hoy);
     }, 4000);
@@ -99,6 +107,14 @@ function corregirCarreras2026() {
     if (!idsGastos.has(`${id}-gastos`))
       gastos.guardar({ id: `${id}-gastos`, actividad: "Carro", concepto: `${titulo} · Gastos`, valor: GASTOS_POR_CARRERA, fecha: c.inicio });
   });
+  localStorage.setItem(marca, "1");
+}
+
+/** Agrega una sola vez una lista de gastos (sin repetir los que ya estén). */
+function sembrarGastos(marca: string, lista: Gasto[]) {
+  if (localStorage.getItem(marca)) return;
+  const ids = new Set(gastos.leer().map((g) => g.id));
+  for (const g of lista) if (!ids.has(g.id)) gastos.guardar(g);
   localStorage.setItem(marca, "1");
 }
 
